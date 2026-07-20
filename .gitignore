@@ -1,0 +1,17 @@
+.pio/
+.vscode/
+build/
+dist/
+*.hex
+*.bin
+*.zip
+*.log
+
+# Nordic SDK không dua vào repo
+nRF5_SDK*/
+sdk/
+
+# Tuy?t d?i không d?y khóa ký OTA bí m?t
+keys/*.pem
+keys/*private*
+private.pem
