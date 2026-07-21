@@ -1,0 +1,5 @@
+.pio/
+build/
+tests/build/
+__pycache__/
+*.pyc

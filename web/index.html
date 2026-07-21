@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar-E Studio v2.5</title>
+<style>
+:root{font-family:system-ui,sans-serif;color-scheme:dark;background:#111;color:#eee}body{margin:0;padding:18px;max-width:1200px;margin:auto}h1{margin:.2rem 0}h2{margin:.2rem 0 .8rem}small,.muted{color:#aaa}.grid{display:grid;grid-template-columns:minmax(420px,1fr) minmax(320px,420px);gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}section{background:#1b1b1b;border:1px solid #333;border-radius:12px;padding:14px;margin:12px 0}canvas{width:100%;aspect-ratio:4/3;background:white;image-rendering:pixelated;touch-action:none;border-radius:8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}label{display:grid;gap:4px;font-size:.9rem;flex:1;min-width:130px}button,input,select{font:inherit}button{padding:9px 12px;border:1px solid #555;border-radius:8px;background:#292929;color:#fff;cursor:pointer}button:hover{background:#363636}button:disabled{opacity:.45;cursor:not-allowed}input[type=range]{width:100%}progress{width:100%}.status{white-space:pre-wrap;background:#0c0c0c;border-radius:8px;padding:10px;min-height:50px}.danger{color:#ff8686}.ok{color:#76e39a}.warn{color:#ffd36f}.pill{padding:4px 8px;border-radius:999px;background:#333}code{font-family:ui-monospace,monospace}.info{line-height:1.6}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:520px){.split{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<h1>Calendar-E Studio</h1>
+<div class="muted">EPD-4.2-Calender E · 400×300 · Black/Red/White · nRF51822/S130 · protocol v5</div>
+<div class="grid">
+<div>
+<section>
+<h2>1. Crop và chuyển ảnh / Crop & convert</h2>
+<div class="row"><input id="file" type="file" accept="image/*"><button id="fitCover">Phủ kín / Cover</button><button id="fitContain">Vừa khung / Contain</button><button id="rotL">↶ 90°</button><button id="rotR">↷ 90°</button></div>
+<canvas id="edit" width="400" height="300"></canvas>
+<div class="row">
+<label>Zoom <input id="zoom" type="range" min="0.1" max="6" value="1" step="0.01"></label>
+<label>Độ sáng / Brightness <input id="brightness" type="range" min="-100" max="100" value="0"></label>
+<label>Tương phản / Contrast <input id="contrast" type="range" min="-100" max="100" value="12"></label>
+</div>
+<div class="row">
+<label>Nhận diện đỏ / Red detection <input id="redThreshold" type="range" min="0" max="160" value="28"></label>
+<label>Dithering strength <input id="ditherStrength" type="range" min="0" max="150" value="100"></label>
+<label>Thuật toán / Algorithm <select id="dither"><option value="floyd">Floyd–Steinberg đẹp</option><option value="atkinson">Atkinson mềm</option><option value="bayer">Bayer 4×4 nhanh</option><option value="none">Màu gần nhất</option></select></label>
+</div>
+<div class="row"><button id="convert">Chuyển 3 màu / Convert</button><button id="export" disabled>Xuất / Export .epd3</button><span id="stats" class="pill">Chưa chuyển</span></div>
+<div class="muted">Đỏ nhạt được mô phỏng bằng đỏ–trắng; đỏ đậm bằng đỏ–đen; xám bằng đen–trắng.</div>
+</section>
+<section>
+<h2>2. Preview bitmap thật / Real bitmap preview</h2>
+<canvas id="preview" width="400" height="300"></canvas>
+</section>
+</div>
+<div>
+<section>
+<h2>Bluetooth / Kết nối</h2>
+<div class="row"><button id="connect">Kết nối / Connect</button><button id="quickStart">Dùng ngay / Quick start</button><button id="disconnect" disabled>Ngắt / Disconnect</button><span id="bleState" class="pill">Chưa kết nối / Disconnected</span></div>
+<div id="deviceInfo" class="info muted">Chưa đọc thông tin thiết bị / Device info not read.</div>
+<div class="status" id="status">Mở trang bằng Chrome/Edge qua http://localhost:8000. Chạy: python tools/serve_web.py</div>
+</section>
+<section>
+<h2>Đồng hồ và lịch / Clock & Calendar</h2>
+<div class="row"><button class="requiresBle" id="syncTime" disabled>Đồng bộ giờ / Sync time</button><button class="requiresBle" id="showClock" disabled>Đồng hồ / Clock</button><button class="requiresBle" id="showCalendar" disabled>Lịch tháng / Calendar</button><button class="requiresBle" id="showStandby" disabled>Màn chờ / Standby</button></div><div class="row"><label>Ngôn ngữ trên thiết bị / Device language<select class="requiresBle" id="deviceLanguage" disabled><option value="0" selected>Tiếng Việt</option><option value="1">English</option></select></label><button class="requiresBle" id="applyLanguage" disabled>Áp dụng / Apply</button></div>
+<label>Cập nhật đồng hồ / Clock update
+<select class="requiresBle" id="autoMinutes" disabled><option value="1" selected>Mỗi phút / Every minute</option><option value="0">Thủ công / Manual</option></select>
+</label>
+<div class="muted">Mỗi phút chỉ cập nhật chữ số cuối. Mỗi 10 phút firmware full-clean để xóa ghosting. / Only the last minute digit updates each minute; a full clean runs every 10 minutes.</div>
+</section>
+<section>
+<h2>Gửi ảnh trực tiếp / Direct image stream</h2>
+<div class="row"><button class="requiresBle" id="upload" disabled>Gửi lên màn hình / Send to display</button><button class="requiresBle" id="abort" disabled>Hủy / Abort</button></div>
+<progress id="progress" max="30000" value="0"></progress>
+<div class="muted"><span id="progressText">0 / 30000</span> · không ghi ảnh vào Flash MCU</div>
+</section>
+<section>
+<h2>Nguồn và OTA / Power & OTA</h2>
+<div class="row"><button class="requiresBle" id="systemOff" disabled>Ngủ sâu / System OFF</button><button id="otaButton" disabled>Cập nhật OTA / OTA update</button></div>
+<div class="muted">System OFF keeps the E-Paper image. OTA only unlocks when the connected firmware reports a verified bootloader capability, preventing accidental bricks.</div>
+</section>
+<section>
+<h2>Protocol / Giao thức</h2>
+<div class="muted">Service <code>7f510000-1b15-4fdb-8c6f-2f09b1d00001</code><br>17 byte/gói · Write Without Response · PackBits tự động · ACK theo cửa sổ · stream BLE → RAM UC8276C.</div>
+</section>
+</div>
+</div>
+<script>
+'use strict';
+const W=400,H=300,ROW=50,PLANE=15000,TOTAL=30000,CHUNK=17;
+const UUID={service:'7f510000-1b15-4fdb-8c6f-2f09b1d00001',cmd:'7f510001-1b15-4fdb-8c6f-2f09b1d00001',data:'7f510002-1b15-4fdb-8c6f-2f09b1d00001',status:'7f510003-1b15-4fdb-8c6f-2f09b1d00001'};
+const CMD={PING:1,TIME:2,CLOCK:3,CALENDAR:4,IMAGE:5,CONFIG:6,DEVICE:7,SYSTEM_OFF:8,DFU:9,STANDBY:0x0A,LANGUAGE:0x0B,BEGIN:0x10,END:0x11,ABORT:0x12};
+const PROTOCOL_VERSION=5;
+const ST={INFO:0x80,READY:0x81,ACK:0x82,DONE:0x83,DEVICE:0x84,ERROR:0xE0,BAD_CMD:0xE1,BAD_ARG:0xE2,BAD_SEQ:0xE3,BAD_CRC:0xE4,BUSY:0xE5,NO_IMAGE:0xE6,EPD:0xE7,OVERFLOW:0xE8,UNSUPPORTED:0xE9};
+const CAP={STREAM:1,PARTIAL:2,SYSTEM_OFF:4,OTA:8,PACKBITS:16,BILINGUAL:32,STANDBY:64};
+const TARGET={0:'Universal 16K',1:'nRF51802',2:'nRF51822'};
+const $=id=>document.getElementById(id),edit=$('edit'),preview=$('preview'),ectx=edit.getContext('2d',{willReadFrequently:true}),pctx=preview.getContext('2d');
+let image=null,panX=0,panY=0,scale=1,rotation=0,drag=false,lastX=0,lastY=0,bitmap=null;
+let device=null,server=null,cmdChar=null,dataChar=null,statusChar=null,statusQueue=[],statusWaiters=[],deviceCaps=0,deviceWindow=16;
+function failStatusWaiters(message){const error=new Error(message);for(const w of statusWaiters.splice(0))w.reject(error);statusQueue.length=0;}
+function log(text,kind=''){const el=$('status');el.textContent=text;el.className='status '+kind;}
+function setBle(enabled){document.querySelectorAll('.requiresBle').forEach(x=>x.disabled=!enabled);$('disconnect').disabled=!enabled;$('connect').disabled=enabled;$('bleState').textContent=enabled?'Đã kết nối / Connected':'Chưa kết nối / Disconnected';$('upload').disabled=!(enabled&&bitmap);$('otaButton').disabled=!(enabled&&(deviceCaps&CAP.OTA));}
+function renderEditor(){ectx.save();ectx.fillStyle='white';ectx.fillRect(0,0,W,H);if(image){ectx.translate(W/2+panX,H/2+panY);ectx.rotate(rotation*Math.PI/180);ectx.scale(scale,scale);ectx.drawImage(image,-image.width/2,-image.height/2)}ectx.restore();}
+function fit(mode){if(!image)return;const swap=Math.abs(rotation%180)===90,iw=swap?image.height:image.width,ih=swap?image.width:image.height;scale=(mode==='cover'?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih));panX=panY=0;$('zoom').value=scale;renderEditor();}
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;const img=new Image();img.onload=()=>{image=img;rotation=0;fit('cover');URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+$('fitCover').onclick=()=>fit('cover');$('fitContain').onclick=()=>fit('contain');
+$('rotL').onclick=()=>{rotation=(rotation-90)%360;fit('cover')};$('rotR').onclick=()=>{rotation=(rotation+90)%360;fit('cover')};
+$('zoom').oninput=()=>{scale=+$('zoom').value;renderEditor()};
+edit.onpointerdown=e=>{drag=true;lastX=e.offsetX;lastY=e.offsetY;edit.setPointerCapture(e.pointerId)};
+edit.onpointermove=e=>{if(!drag)return;panX+=e.offsetX-lastX;panY+=e.offsetY-lastY;lastX=e.offsetX;lastY=e.offsetY;renderEditor()};edit.onpointerup=()=>drag=false;
+edit.onwheel=e=>{e.preventDefault();scale*=e.deltaY<0?1.08:.92;scale=Math.max(.1,Math.min(6,scale));$('zoom').value=scale;renderEditor()};
+function correction(v){const b=+$('brightness').value,c=+$('contrast').value,f=(259*(c+255))/(255*(259-c));return Math.max(0,Math.min(255,f*(v-128)+128+b));}
+const PALETTE=[[255,255,255,0],[0,0,0,1],[220,0,0,2]];
+function nearest(r,g,b){const redGate=+$('redThreshold').value;let best=PALETTE[0],bestD=Infinity;for(const p of PALETTE){let dr=r-p[0],dg=g-p[1],db=b-p[2];let d=.30*dr*dr+.59*dg*dg+.11*db*db;if(p[3]===2){const dominance=r-Math.max(g,b);if(dominance<redGate)d+=(redGate-dominance)*(redGate-dominance)*8;}if(d<bestD){bestD=d;best=p}}return best;}
+function addErr(data,x,y,er,eg,eb,factor){if(x<0||x>=W||y<0||y>=H)return;const i=(y*W+x)*3;data[i]+=er*factor;data[i+1]+=eg*factor;data[i+2]+=eb*factor;}
+function convert(){if(!image){log('Chưa chọn ảnh','danger');return}renderEditor();const src=ectx.getImageData(0,0,W,H),work=new Float32Array(W*H*3);for(let i=0,j=0;i<src.data.length;i+=4,j+=3){work[j]=correction(src.data[i]);work[j+1]=correction(src.data[i+1]);work[j+2]=correction(src.data[i+2])}
+const black=new Uint8Array(PLANE);black.fill(255);const red=new Uint8Array(PLANE);red.fill(255);const out=pctx.createImageData(W,H);let nb=0,nr=0;const mode=$('dither').value,strength=+$('ditherStrength').value/100,bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+for(let y=0;y<H;y++){const reverse=(mode==='floyd'&&(y&1)===1),start=reverse?W-1:0,end=reverse?-1:W,step=reverse?-1:1;for(let x=start;x!==end;x+=step){const wi=(y*W+x)*3,oi=(y*W+x)*4;let r=work[wi],g=work[wi+1],b=work[wi+2];if(mode==='bayer'){const n=(bayer[y&3][x&3]-7.5)*11*strength;r+=n;g+=n;b+=n}const q=nearest(r,g,b);if(q[3]===1){black[y*ROW+(x>>3)]&=~(0x80>>(x&7));nb++}else if(q[3]===2){red[y*ROW+(x>>3)]&=~(0x80>>(x&7));nr++}out.data[oi]=q[0];out.data[oi+1]=q[1];out.data[oi+2]=q[2];out.data[oi+3]=255;
+if(mode==='floyd'||mode==='atkinson'){const er=(r-q[0])*strength,eg=(g-q[1])*strength,eb=(b-q[2])*strength;if(mode==='floyd'){const s=reverse?-1:1;addErr(work,x+s,y,er,eg,eb,7/16);addErr(work,x-s,y+1,er,eg,eb,3/16);addErr(work,x,y+1,er,eg,eb,5/16);addErr(work,x+s,y+1,er,eg,eb,1/16)}else{const s=reverse?-1:1;for(const [dx,dy] of [[s,0],[2*s,0],[-s,1],[0,1],[s,1],[0,2]])addErr(work,x+dx,y+dy,er,eg,eb,1/8)}}}}
+pctx.putImageData(out,0,0);bitmap=new Uint8Array(TOTAL);bitmap.set(black);bitmap.set(red,PLANE);$('stats').textContent=`Đen ${nb} · Đỏ ${nr} · Trắng ${W*H-nb-nr}`;$('export').disabled=false;$('upload').disabled=!(server&&bitmap);log('Đã chuyển bằng palette-distance + dithering. Các sắc đỏ/xám được mô phỏng bằng mật độ điểm.','ok');}
+$('convert').onclick=convert;$('export').onclick=()=>{if(!bitmap)return;const blob=new Blob([bitmap],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='image_400x300.epd3';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+function crc32(bytes){let c=0xFFFFFFFF;for(const v of bytes){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xEDB88320:0)}return(c^0xFFFFFFFF)>>>0;}
+function packBits(input){const out=[];let i=0;while(i<input.length){let run=1;while(i+run<input.length&&run<128&&input[i+run]===input[i])run++;if(run>=3){out.push(257-run,input[i]);i+=run;continue}const start=i;i+=run;while(i<input.length&&i-start<128){run=1;while(i+run<input.length&&run<128&&input[i+run]===input[i])run++;if(run>=3)break;const room=128-(i-start);i+=Math.min(run,room);if(run>room)break}const n=i-start;out.push(n-1);for(let j=start;j<i;j++)out.push(input[j])}return new Uint8Array(out);}
+function parseStatus(e){const b=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);if(b.length!==10)return;const s={code:b[0],version:b[1],state:b[2],flags:b[3],seq:b[4]|b[5]<<8,value:(b[6]|b[7]<<8|b[8]<<16|b[9]<<24)>>>0};let delivered=false;for(const w of [...statusWaiters])if(w.predicate(s)){w.resolve(s);statusWaiters.splice(statusWaiters.indexOf(w),1);delivered=true;break}if(!delivered){statusQueue.push(s);if(statusQueue.length>40)statusQueue.shift()}if(s.code>=0xE0)log(`Lỗi 0x${s.code.toString(16)} · next ${s.seq} · value ${s.value}`,'danger');}
+function waitStatus(predicate,timeout=70000){for(let i=0;i<statusQueue.length;i++)if(predicate(statusQueue[i]))return Promise.resolve(statusQueue.splice(i,1)[0]);return new Promise((resolve,reject)=>{const w={predicate,reject,resolve:s=>{clearTimeout(t);resolve(s)}};statusWaiters.push(w);const t=setTimeout(()=>{const i=statusWaiters.indexOf(w);if(i>=0)statusWaiters.splice(i,1);reject(new Error('Timeout chờ status'))},timeout)});}
+async function writeCmd(bytes){await cmdChar.writeValue(new Uint8Array(bytes));}
+async function writeData(packet){if(typeof dataChar.writeValueWithoutResponse==='function')await dataChar.writeValueWithoutResponse(packet);else await dataChar.writeValue(packet);}
+function targetName(id){return TARGET[id]||`Target ${id}`;}
+async function connect(){try{device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'EPD-4.2'},{namePrefix:'EPD42'}],optionalServices:[UUID.service]});device.addEventListener('gattserverdisconnected',()=>{server=null;cmdChar=dataChar=statusChar=null;deviceCaps=0;failStatusWaiters('Bluetooth đã ngắt');setBle(false);log('Bluetooth đã ngắt','danger')});server=await device.gatt.connect();const service=await server.getPrimaryService(UUID.service);cmdChar=await service.getCharacteristic(UUID.cmd);dataChar=await service.getCharacteristic(UUID.data);statusChar=await service.getCharacteristic(UUID.status);await statusChar.startNotifications();statusChar.addEventListener('characteristicvaluechanged',parseStatus);setBle(true);statusQueue.length=0;await writeCmd([CMD.PING]);const hello=await waitStatus(x=>x.code===ST.INFO||x.code>=0xE0,5000);if(hello.code!==ST.INFO)throw Error(`Ping lỗi 0x${hello.code.toString(16)}`);if(hello.version!==PROTOCOL_VERSION)throw Error(`Sai protocol: web v${PROTOCOL_VERSION}, firmware v${hello.version}`);const fw=`${hello.value>>>24}.${(hello.value>>>16)&255}.${(hello.value>>>8)&255}`;
+await writeCmd([CMD.DEVICE]);const info=await waitStatus(x=>x.code===ST.DEVICE||x.code>=0xE0,5000);if(info.code!==ST.DEVICE)throw Error('Không đọc được profile thiết bị');deviceCaps=info.flags;deviceWindow=info.value&255;const flash=info.value>>>16,chunk=(info.value>>>8)&255;$('deviceInfo').innerHTML=`MCU profile: <strong>${targetName(info.state)}</strong> · RAM ${info.seq} KiB · Flash ${flash} KiB<br>Transport: ${chunk} byte/gói × ${deviceWindow} gói/cửa sổ · capabilities 0x${info.flags.toString(16)}`;setBle(true);statusQueue.length=0;await writeCmd([CMD.CONFIG,+$('autoMinutes').value]);const cfg=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(cfg.code!==ST.DONE)throw Error('Không đặt được chu kỳ cập nhật / Clock config failed');statusQueue.length=0;await writeCmd([CMD.LANGUAGE,+$('deviceLanguage').value]);const lang=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(lang.code!==ST.DONE)throw Error('Không đặt được ngôn ngữ / Language config failed');log(`Đã kết nối / Connected · firmware ${fw} · protocol v${hello.version}`,'ok')}catch(e){device?.gatt?.disconnect();log(e.message,'danger')}}
+$('connect').onclick=connect;$('disconnect').onclick=()=>device?.gatt?.disconnect();
+async function simpleAction(command,timeout=70000){statusQueue.length=0;await writeCmd([command]);const s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,timeout);if(s.code!==ST.DONE)throw new Error(`Thiết bị báo lỗi 0x${s.code.toString(16)}`);return s;}
+async function syncTimeNow(){const d=new Date(),tz=Math.max(-48,Math.min(56,Math.round(-d.getTimezoneOffset()/15)));statusQueue.length=0;await writeCmd([CMD.TIME,d.getFullYear()&255,d.getFullYear()>>8,d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds(),tz&255]);const s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Đồng bộ giờ lỗi / Time sync failed');return s;}
+async function setDeviceLanguage(){statusQueue.length=0;await writeCmd([CMD.LANGUAGE,+$('deviceLanguage').value]);const s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Đổi ngôn ngữ lỗi / Language update failed');return s;}
+$('syncTime').onclick=async()=>{try{await syncTimeNow();log('Đã đồng bộ giờ / Time synchronized','ok')}catch(e){log(e.message,'danger')}};
+$('applyLanguage').onclick=async()=>{try{await setDeviceLanguage();log('Đã đổi ngôn ngữ thiết bị / Device language updated','ok')}catch(e){log(e.message,'danger')}};
+$('showClock').onclick=async()=>{try{await simpleAction(CMD.CLOCK);log('Đã cập nhật đồng hồ / Clock displayed','ok')}catch(e){log(e.message,'danger')}};
+$('showCalendar').onclick=async()=>{try{await simpleAction(CMD.CALENDAR);log('Đã cập nhật lịch tháng / Calendar displayed','ok')}catch(e){log(e.message,'danger')}};
+$('showStandby').onclick=async()=>{try{await simpleAction(CMD.STANDBY);log('Đã cập nhật màn chờ / Standby displayed','ok')}catch(e){log(e.message,'danger')}};
+$('quickStart').onclick=async()=>{try{if(!server)await connect();if(!server)throw Error('Không thể kết nối / Connection failed');$('autoMinutes').value='1';await setDeviceLanguage();statusQueue.length=0;await writeCmd([CMD.CONFIG,1]);let s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Clock config failed');await syncTimeNow();await simpleAction(CMD.CLOCK);log('Sẵn sàng sử dụng / Ready to use','ok')}catch(e){log(e.message,'danger')}};
+$('autoMinutes').onchange=async()=>{try{const n=+$('autoMinutes').value;statusQueue.length=0;await writeCmd([CMD.CONFIG,n]);const s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error(`Cấu hình lỗi 0x${s.code.toString(16)}`);log(n===0?'Đã tắt tự cập nhật / Manual mode':'Cập nhật mỗi phút / Updates every minute','ok')}catch(e){log(e.message,'danger')}};
+$('abort').onclick=async()=>{try{statusQueue.length=0;await writeCmd([CMD.ABORT]);const s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,15000);if(s.code!==ST.DONE)throw Error(`Không thể hủy: 0x${s.code.toString(16)}`);log('Đã hủy stream; màn cũ không bị refresh','ok')}catch(e){log(e.message,'danger')}};
+$('systemOff').onclick=async()=>{try{await simpleAction(CMD.SYSTEM_OFF,5000);log('Thiết bị đã vào System OFF. Màn giữ nguyên; dùng coil P0.09 hoặc cấp nguồn lại để thức.','ok')}catch(e){log(e.message,'danger')}};
+$('otaButton').onclick=()=>log((deviceCaps&CAP.OTA)?'Thiết bị đã có bootloader OTA / OTA bootloader available':'OTA đang khóa an toàn vì bootloader chưa được xác minh / OTA is safely locked until a verified bootloader is installed.','warn');
+function u32le(v){return[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];}
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function sendWindow(startSeq,packets){const expectedNext=startSeq+packets.length;let resendFrom=0;for(let attempt=0;attempt<8;attempt++){for(let i=resendFrom;i<packets.length;i++)await writeData(packets[i]);let s;try{s=await waitStatus(x=>(x.code===ST.ACK)||(x.code===ST.BAD_SEQ)||(x.code===ST.OVERFLOW)||x.code===ST.BUSY||x.code>=0xE0,15000)}catch(e){if(attempt===7)throw e;resendFrom=0;continue}if((s.code===ST.ACK||s.code===ST.BAD_SEQ||s.code===ST.OVERFLOW)&&s.seq>=expectedNext)return;if((s.code===ST.BAD_SEQ||s.code===ST.OVERFLOW)&&s.seq>=startSeq&&s.seq<expectedNext){resendFrom=s.seq-startSeq;continue}if(s.code===ST.BUSY){await sleep(30);continue}throw Error(`Cửa sổ ${startSeq}..${expectedNext-1} lỗi 0x${s.code.toString(16)} · thiết bị cần seq ${s.seq}`)}throw Error(`Cửa sổ bắt đầu ${startSeq} thất bại`);}
+async function upload(){if(!bitmap)throw Error('Chưa chuyển ảnh');statusQueue.length=0;$('upload').disabled=true;$('progress').value=0;const crc=crc32(bitmap),packed=packBits(bitmap),usePacked=(deviceCaps&CAP.PACKBITS)&&packed.length<bitmap.length,wire=usePacked?packed:bitmap,encoding=usePacked?1:0,windowSize=Math.max(4,Math.min(24,deviceWindow||16));$('progress').max=wire.length;$('progressText').textContent=`0 / ${wire.length} · chuẩn bị ${usePacked?'PackBits':'RAW'}`;try{await writeCmd([CMD.BEGIN,...u32le(TOTAL),...u32le(crc),encoding,...u32le(wire.length)]);let s=await waitStatus(x=>x.code===ST.READY||x.code>=0xE0,15000);if(s.code!==ST.READY)throw Error(`Không mở được stream: 0x${s.code.toString(16)}`);let seq=0,off=0;const started=performance.now();while(off<wire.length){const packets=[],startSeq=seq;for(let i=0;i<windowSize&&off<wire.length;i++,seq++){const len=Math.min(CHUNK,wire.length-off),packet=new Uint8Array(3+len);packet[0]=seq&255;packet[1]=seq>>8;packet[2]=len;packet.set(wire.subarray(off,off+len),3);packets.push(packet);off+=len}await sendWindow(startSeq,packets);$('progress').value=off;const seconds=(performance.now()-started)/1000,rate=seconds>0?Math.round(off/seconds):0;$('progressText').textContent=`${off} / ${wire.length} · ${rate} B/s · ${usePacked?'PackBits '+Math.round(wire.length*100/TOTAL)+'%':'RAW'}`}
+await writeCmd([CMD.END]);s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,80000);if(s.code!==ST.DONE)throw Error(`Refresh lỗi 0x${s.code.toString(16)}`);log(`Đã stream ${usePacked?'PackBits '+wire.length+' B':'RAW'} và refresh · CRC32 0x${crc.toString(16).padStart(8,'0')} · không ghi Flash`,'ok')}catch(e){log(e.message,'danger');try{statusQueue.length=0;await writeCmd([CMD.ABORT]);await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,15000)}catch(_){}}finally{$('upload').disabled=!(server&&bitmap)}}
+$('upload').onclick=()=>upload().catch(e=>log(e.message,'danger'));
+renderEditor();pctx.fillStyle='white';pctx.fillRect(0,0,W,H);setBle(false);
+</script>
+</body>
+</html>
