@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Calendar-E Universal Studio · v3.0 Preview</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark;background:#101010;color:#eee}
+*{box-sizing:border-box}body{margin:0;padding:18px;max-width:1240px;margin:auto}h1{margin:.2rem 0}h2{margin:.1rem 0 .8rem}h3{margin:.5rem 0}small,.muted{color:#aaa}.grid{display:grid;grid-template-columns:minmax(430px,1fr) minmax(330px,430px);gap:18px}.stack{min-width:0}
+section{background:#1b1b1b;border:1px solid #333;border-radius:13px;padding:14px;margin:12px 0;box-shadow:0 8px 24px #0003}canvas{width:100%;aspect-ratio:4/3;background:white;image-rendering:pixelated;touch-action:none;border-radius:9px;border:1px solid #444}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}label{display:grid;gap:4px;font-size:.9rem;flex:1;min-width:130px}button,input,select{font:inherit}button{padding:9px 12px;border:1px solid #555;border-radius:8px;background:#292929;color:#fff;cursor:pointer}button:hover{background:#363636}button:disabled{opacity:.43;cursor:not-allowed}input[type=text],input[type=file],select{width:100%;padding:8px;border:1px solid #555;border-radius:8px;background:#161616;color:#eee}input[type=range]{width:100%}progress{width:100%}.status{white-space:pre-wrap;background:#0c0c0c;border-radius:8px;padding:10px;min-height:55px}.danger{color:#ff8686}.ok{color:#76e39a}.warn{color:#ffd36f}.pill{padding:4px 8px;border-radius:999px;background:#333;display:inline-flex;align-items:center;gap:5px}code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.info{line-height:1.55}.topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.topbar label{min-width:180px;max-width:230px}.beta{background:#5b2b2b;border:1px solid #9b4a4a;margin-left:8px}.workspace-tabs{display:flex;gap:8px;margin:10px 0}.workspace-tab{flex:1}.workspace-tab.active{background:#eee;color:#111;border-color:#eee}.workspace-stage canvas{display:none}.workspace-stage canvas.active{display:block}.control-head{display:flex;justify-content:space-between;gap:8px}.control-value{font-variant-numeric:tabular-nums}.live-badge{background:#203f2b;border:1px solid #39734c}.feature{border-left:3px solid #8b3434;padding-left:9px}.leds{display:inline-flex;gap:7px;vertical-align:middle;margin-left:8px}.led{width:14px;height:14px;border-radius:50%;border:1px solid #9997;padding:0}.led.yellow{background:#e6bf3d}.led.red{background:#d44747}.led.green{background:#4fb866}.dev{display:none}.dev.unlocked{display:block}.packet-log{height:210px;overflow:auto;background:#090909;border:1px solid #333;border-radius:8px;padding:8px;font-size:.78rem;white-space:pre-wrap}.diag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.diag-card{background:#121212;border:1px solid #333;border-radius:8px;padding:8px}.qr-fields{display:grid;gap:8px}.qr-field{display:grid;grid-template-columns:minmax(120px,.85fr) minmax(180px,1.4fr);gap:8px}.note{border:1px dashed #555;border-radius:8px;padding:9px}.cap-list{display:flex;flex-wrap:wrap;gap:6px}.cap-on{background:#1f4d31}.cap-off{opacity:.5}.hidden{display:none!important}.widget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.widget-button{min-height:52px;text-align:left;border-width:2px}.widget-button.active{background:#eee;color:#111;border-color:#eee}.widget-index{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:7px;border-radius:50%;border:1px solid currentColor;font-weight:700}.note-counter{font-variant-numeric:tabular-nums;text-align:right}.advanced summary{cursor:pointer;font-weight:700;padding:5px 0}.future-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.future-card{border:1px solid #3a3a3a;border-radius:10px;padding:10px;background:#141414}.future-card h3{font-size:1rem}.cap-lock{opacity:.48}.cap-lock button,.cap-lock input,.cap-lock select{pointer-events:none}.standby-canvas{max-width:400px;margin:auto;display:block}.mini-state{font-size:.78rem}.section-actions{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:600px){.future-grid{grid-template-columns:1fr}}
+@media(max-width:930px){.grid{grid-template-columns:1fr}}@media(max-width:700px){.topbar{display:block}.topbar label{margin-top:12px}.triple{grid-template-columns:1fr}.qr-field{grid-template-columns:1fr}}@media(max-width:520px){.split{grid-template-columns:1fr}.workspace-tabs{flex-direction:column}.diag-grid{grid-template-columns:1fr}.widget-grid{grid-template-columns:1fr}}
+
+.import-zone{border:1px dashed #555;border-radius:10px;padding:9px;text-align:center;color:#aaa;transition:.15s}
+.import-zone.drag{border-color:#ddd;background:#ffffff0d;color:#fff}
+.connection-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mobile-only{display:none}.support-ok{border-color:#245d3c}.support-warn{border-color:#7b5a20}
+button.busy{opacity:.7;pointer-events:none}.remember-row{display:flex;align-items:center;gap:7px}
+@media(max-width:700px){
+ body{padding:7px;padding-bottom:84px}
+ section{padding:10px;margin:8px 0;border-radius:10px}
+ h1{font-size:1.25rem}.topbar{gap:7px}
+ button,input,select{min-height:44px;font-size:16px}
+ input[type="range"]{min-height:34px}
+ .row{align-items:stretch}.row>button{flex:1 1 130px}
+ .row>label{flex:1 1 145px}
+ .workspace-stage{position:sticky;top:4px;z-index:2;background:#1b1b1b;padding:4px;border-radius:9px}
+ .mobile-only{display:inline-flex}
+ .connection-tools>button{flex:1 1 145px}
+ .qr-fields input{width:100%}
+ details .row input{flex:1 1 100%}
+}
+@media(max-width:430px){
+ body{padding:4px;padding-bottom:90px}
+ section{border-radius:8px}
+ .row>button{flex-basis:100%}
+ .connection-tools>button{flex-basis:100%}
+ canvas{border-radius:6px}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+<div>
+<h1 id="projectLogo" title="Calendar-E">Calendar-E Universal Studio <span class="pill beta">v3.0 Preview</span><span class="leds" aria-label="Status LED sequence"><button class="led yellow" data-led="yellow" title="P0.03 Yellow"></button><button class="led red" data-led="red" title="P0.04 Red"></button><button class="led green" data-led="green" title="P0.05 Green"></button></span></h1>
+
+</div>
+<label><span data-i18n="interface_language">Ngôn ngữ Web + thiết bị</span><select id="webLanguage"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">简体中文（设备待支持）</option></select></label>
+</header>
+<div class="grid">
+<div class="stack">
+<section>
+<h2 data-i18n="workspace_title">Image Studio</h2>
+<div id="imageDropZone" class="import-zone">Thả/dán ảnh vào đây hoặc chọn tệp; ảnh sẽ tự chuyển sang bitmap 3 màu.</div><div class="row"><input id="file" type="file" accept="image/*"><button id="fitCover" data-i18n="cover">Phủ kín</button><button id="fitContain" data-i18n="contain">Vừa khung</button><button id="rotL">↶ 90°</button><button id="rotR">↷ 90°</button><button id="resetAdjustments" data-i18n="reset_adjustments">Đặt lại</button></div>
+<div class="workspace-tabs"><button id="showEditView" class="workspace-tab active" data-view="edit" data-i18n="edit_view">Ảnh chỉnh sửa</button><button id="showPreviewView" class="workspace-tab" data-view="preview" data-i18n="preview_view">Bitmap 3 màu</button></div>
+<div class="workspace-stage"><canvas id="edit" class="active" width="400" height="300"></canvas><canvas id="preview" width="400" height="300"></canvas></div>
+<div class="row"><label><span class="control-head"><span data-i18n="zoom">Thu phóng</span><output id="zoomValue" class="control-value">1.00×</output></span><input id="zoom" type="range" min="0.1" max="6" value="1" step="0.01"></label><label><span class="control-head"><span data-i18n="brightness">Độ sáng</span><output id="brightnessValue">0</output></span><input id="brightness" type="range" min="-100" max="100" value="0"></label><label><span class="control-head"><span data-i18n="contrast">Tương phản</span><output id="contrastValue">12</output></span><input id="contrast" type="range" min="-100" max="100" value="12"></label></div>
+<div class="row"><label><span class="control-head"><span data-i18n="red_detection">Nhận diện đỏ</span><output id="redThresholdValue">28</output></span><input id="redThreshold" type="range" min="0" max="160" value="28"></label><label><span class="control-head"><span data-i18n="dither_strength">Cường độ dithering</span><output id="ditherStrengthValue">100%</output></span><input id="ditherStrength" type="range" min="0" max="150" value="100"></label><label><span data-i18n="algorithm">Thuật toán</span><select id="dither"><option value="floyd">Floyd–Steinberg</option><option value="atkinson">Atkinson</option><option value="bayer">Bayer 4×4</option><option value="none">Nearest color</option></select></label></div>
+<div class="row"><label><span data-i18n="preview_layer">Lớp xem trước</span><select id="previewLayer"><option value="color">Đen + Đỏ</option><option value="black">Chỉ đen</option><option value="red">Chỉ đỏ</option></select></label><button id="convert" data-i18n="refresh_bitmap">Làm mới bitmap</button><button id="export" disabled data-i18n="export">Xuất .epd3</button><span id="stats" class="pill" data-i18n="not_converted">Chưa chuyển</span></div>
+
+</section>
+
+<section>
+<h2 data-i18n="qr_title">QR Setup Studio</h2>
+
+<div class="row"><input id="qrFile" type="file" accept="image/*" capture="environment"><button id="scanQr" data-i18n="auto_scan">Auto Scan</button><label class="remember-row"><input id="autoBuildQr" type="checkbox" checked> Tự dựng layout</label><label><span data-i18n="center_logo">Logo giữa QR</span><select id="qrCenterLogo"><option value="none" selected>Không chèn</option><option value="red">Đỏ (thử nghiệm)</option></select></label></div>
+<div class="row"><label><span data-i18n="qr_provider">Nền tảng QR</span><select id="qrProvider"><option value="vietqr">VietQR / NAPAS</option><option value="visa">Visa / EMVCo</option><option value="alipay">Alipay</option><option value="wechat">WeChat Pay</option><option value="generic">QR quốc tế / Khác</option></select></label><label><span data-i18n="qr_payload">Payload QR có sẵn</span><input id="qrPayloadInput" type="text" autocomplete="off" placeholder="Dán payload hoặc link thanh toán"></label></div>
+<div id="qrScanState" class="note muted">Chưa có ảnh QR.</div>
+<div class="row"><button id="buildQrLayout" data-i18n="build_qr_layout">Tạo màn hình QR</button></div>
+<div class="qr-fields">
+<div class="qr-field"><input id="qrLabel1" type="text" value="CHỦ TÀI KHOẢN"><input id="qrValue1" type="text" value="ĐOÀN TRƯỜNG CHINH"></div>
+<div class="qr-field"><input id="qrLabel2" type="text" value="SỐ TÀI KHOẢN"><input id="qrValue2" type="text" value="0355922866"></div>
+<div class="qr-field"><input id="qrLabel3" type="text" value="NGÂN HÀNG"><input id="qrValue3" type="text" value="TECHCOMBANK"></div>
+</div>
+
+</section>
+</div>
+
+<div class="stack">
+<section>
+<h2 data-i18n="bluetooth_title">Bluetooth</h2>
+<div class="connection-tools"><button id="connect" data-i18n="connect">Quét và kết nối</button><button id="disconnect" disabled data-i18n="disconnect">Ngắt kết nối</button><span id="bleState" class="pill" data-i18n="disconnected">Chưa kết nối</span></div>
+
+
+<div id="deviceInfo" class="info muted" data-i18n="device_info_empty">Chưa đọc thông tin thiết bị.</div>
+<div id="capabilities" class="cap-list"></div>
+<div class="status" id="status" data-i18n="initial_status">Bấm Kết nối để quét BLE. Không bắt buộc localhost.</div>
+</section>
+<section>
+<h2 data-i18n="widget_title">Bảng hiển thị</h2>
+<div class="widget-grid">
+<button class="requiresBle widget-button" id="showStandby" data-widget="standby" disabled><span class="widget-index">1</span><span data-i18n="show_standby">Màn hình chờ</span></button>
+<button class="requiresBle widget-button" id="showClock" data-widget="clock" disabled><span class="widget-index">2</span><span data-i18n="show_clock">Đồng hồ · đồng bộ giờ</span></button>
+<button class="requiresBle widget-button" id="showCalendar" data-widget="calendar" disabled><span class="widget-index">3</span><span data-i18n="show_calendar">Lịch tháng</span></button>
+<button class="requiresBle widget-button" id="showImage" data-widget="image" disabled><span class="widget-index">4</span><span data-i18n="show_image">Ảnh / QR hiện tại</span></button>
+</div>
+<div class="row"><label class="remember-row"><input id="lunarCalendar" type="checkbox" checked><span data-i18n="lunar_calendar">Hiện lịch âm trong Đồng hồ và Lịch tháng</span></label></div>
+
+</section>
+<section>
+<h2 data-i18n="note_title">Ghi chú chân màn hình</h2>
+<label><span data-i18n="note_label">Tối đa 50 ký tự; chữ đen, gạch chân đỏ</span><input id="deviceNote" type="text" maxlength="50" autocomplete="off" placeholder="Ví dụ: Hẹn gặp lúc 08:30"></label>
+<div class="row"><button class="requiresBle" id="saveNote" disabled data-i18n="save_note">Lưu ghi chú</button><span id="noteCounter" class="muted note-counter">0 / 50</span></div>
+
+</section>
+<section>
+<h2 data-i18n="stream_title">Gửi ảnh trực tiếp</h2>
+<div class="row"><button class="requiresBle" id="upload" disabled data-i18n="upload">Gửi và mở widget Ảnh/QR</button><button class="requiresBle" id="abort" disabled data-i18n="abort">Hủy</button></div>
+<progress id="progress" max="30000" value="0"></progress><div class="muted"><span id="progressText">0 / 30000</span> · <span data-i18n="no_flash">không ghi ảnh vào Flash MCU</span></div>
+</section>
+<section>
+<h2 data-i18n="standby_builder_title">Standby QR</h2>
+<label><span data-i18n="hosted_url">Hosted Web Studio URL</span><input id="hostedUrl" type="text" inputmode="url" autocomplete="url" placeholder="https://username.github.io/calendar-e/"></label>
+<div class="row"><button id="buildStandbyQr" data-i18n="build_standby">Build Standby screen</button><button id="exportStandby" disabled data-i18n="export_standby">Export PNG</button></div>
+<canvas id="standbyPreview" class="standby-canvas" width="400" height="300"></canvas>
+<div id="standbyState" class="mini-state muted" data-i18n="standby_waiting">Waiting for a real hosted URL. No placeholder QR is generated.</div>
+</section>
+<section>
+<h2 data-i18n="universal_title">Universal controls</h2>
+<div class="future-grid">
+<div class="future-card" data-feature="ota"><h3 data-i18n="ota_title">OTA & Recovery</h3><input id="otaFile" type="file" accept=".zip,.bin,.hex,.dat"><div class="section-actions"><button id="validateOta" data-i18n="validate_package">Validate package</button><button id="startOta" disabled data-i18n="start_ota">Start OTA</button></div><div id="otaState" class="mini-state muted">Waiting for device capability.</div></div>
+<div class="future-card" data-feature="scheduler"><h3 data-i18n="scheduler_title">Scheduler</h3><label><span data-i18n="sleep_start">Sleep</span><input id="sleepStart" type="text" value="00:30"></label><label><span data-i18n="wake_time">Wake</span><input id="wakeTime" type="text" value="06:00"></label><button disabled data-i18n="apply_scheduler">Apply scheduler</button></div>
+<div class="future-card" data-feature="theme"><h3 data-i18n="theme_title">Theme & Layout</h3><select><option>Kindle</option><option>MUJI</option><option>Nothing</option><option>Custom</option></select><button disabled data-i18n="apply_theme">Apply theme</button></div>
+<div class="future-card" data-feature="plugins"><h3 data-i18n="plugins_title">Widgets & Plugins</h3><div class="section-actions"><button disabled>Weather</button><button disabled>Todo</button><button disabled>Countdown</button><button disabled>Quote</button></div></div>
+<div class="future-card" data-feature="battery"><h3 data-i18n="battery_title">Battery & Power profiler</h3><button disabled data-i18n="calibrate_battery">Calibrate battery</button><button disabled data-i18n="power_profile">Run power profile</button></div>
+<div class="future-card" data-feature="recovery"><h3 data-i18n="recovery_title">Recovery & Rollback</h3><button disabled data-i18n="recovery_image">Recovery image</button><button disabled data-i18n="rollback">Rollback</button></div>
+</div>
+</section>
+<section>
+<details class="advanced">
+<summary data-i18n="advanced_title">Chẩn đoán nâng cao</summary>
+<div class="row"><button class="requiresBle" id="readDiagnostics" disabled data-i18n="read_diagnostics">Đọc thống kê</button><button class="requiresBle" id="ledTest" disabled data-i18n="led_test">Test LED</button></div>
+<div id="diagGrid" class="diag-grid"><div class="diag-card muted">Chưa có dữ liệu.</div></div>
+
+</details>
+</section>
+
+<section id="developerPanel" class="dev unlocked">
+<h2>Developer Mode</h2>
+<div class="row"><button class="requiresBle" id="devDiagnostics" disabled>Refresh diagnostics</button><button class="requiresBle" id="rebootDevice" disabled>Reboot device</button><button id="clearPackets">Clear packets</button></div>
+<div id="packetLog" class="packet-log mono">Developer Mode Unlocked\n</div>
+</section>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+
+'use strict';
+const I18N={
+vi:{app_subtitle:'EPD 4.2 WBR · 400×300 · nRF51822/S130 · protocol v10 · Universal v3.0 Preview',interface_language:'Ngôn ngữ Web + thiết bị',workspace_title:'Image Studio',cover:'Phủ kín',contain:'Vừa khung',reset_adjustments:'Đặt lại',edit_view:'Ảnh chỉnh sửa',preview_view:'Bitmap 3 màu',zoom:'Thu phóng',brightness:'Độ sáng',contrast:'Tương phản',red_detection:'Nhận diện đỏ',dither_strength:'Cường độ dithering',algorithm:'Thuật toán',preview_layer:'Lớp xem trước',refresh_bitmap:'Làm mới bitmap',export:'Xuất .epd3',not_converted:'Chưa chuyển',live_preview:'Live preview + cache',conversion_hint:'Chỉ chuyển lại khi ảnh hoặc tham số thay đổi.',qr_title:'QR Setup Studio',qr_intro:'Tải ảnh hoặc dán payload; Web dựng lại VietQR, Visa/EMVCo, Alipay, WeChat Pay và QR quốc tế theo lưới module nguyên pixel.',auto_scan:'Auto Scan',center_logo:'Logo giữa QR',build_qr_layout:'Tạo màn hình QR',qr_hint:'QR bên phải; hỗ trợ VietQR, Visa/EMVCo, Alipay, WeChat Pay và payload quốc tế.',qr_provider:'Nền tảng QR',qr_payload:'Payload QR có sẵn',bluetooth_title:'Bluetooth',connect:'Quét và kết nối',disconnect:'Ngắt kết nối',disconnected:'Chưa kết nối',connected:'Đã kết nối',device_info_empty:'Chưa đọc thông tin thiết bị.',initial_status:'Bấm Quét và kết nối; Web mở hộp chọn Bluetooth và kết nối ngay, không tự retry.',sleep_connect_hint:'Sau khi cấp nguồn, Calendar-E luôn mở BLE 15 phút dù giờ mặc định là 00:00. Nếu chưa đồng bộ giờ, thiết bị không ngủ sâu và vẫn phát khoảng 6 giây mỗi phút; mọi kết nối hoặc thao tác hợp lệ sau đó đặt lại bộ đếm 5 phút.',open_access_note:'Open Access · không cần Owner, Admin hoặc khóa truy cập.',widget_title:'Bảng hiển thị',lunar_calendar:'Hiện lịch âm trong Đồng hồ và Lịch tháng',show_standby:'Màn hình chờ',show_clock:'Đồng hồ · đồng bộ giờ',show_calendar:'Lịch tháng',show_image:'Ảnh / QR hiện tại',widget_rule:'Mỗi lần chỉ có một widget hoạt động.',widget_hint:'Gửi ảnh tự chuyển thiết bị sang widget Ảnh/QR; Clock không được refresh đè lên ảnh.',note_title:'Ghi chú chân màn hình',note_label:'Tối đa 50 ký tự; chữ đen, gạch chân đỏ',save_note:'Lưu ghi chú',note_hint:'Ghi chú được lưu trên trình duyệt và gửi lại khi kết nối; firmware không ghi Flash để tránh hao mòn.',stream_title:'Gửi ảnh trực tiếp',upload:'Gửi và mở widget Ảnh/QR',abort:'Hủy',no_flash:'không ghi ảnh vào Flash MCU',advanced_title:'Chẩn đoán nâng cao',read_diagnostics:'Đọc thống kê',led_test:'Test LED',power_policy:'BLE mở 15 phút duy nhất sau cấp nguồn; mỗi kết nối hoặc tương tác sau đó mở lại 5 phút. Hết 5 phút chuyển sang chờ kết nối: phát khoảng 6 giây mỗi phút. Ngủ trắng màn 00:30–06:00.',protocol_title:'Protocol v10 · Universal v3.0 Preview',protocol_hint:'4 widget độc lập · note UTF-8 · adaptive BLE · auto sleep · exact QR · streaming có ACK.',ble_unsupported:'Trình duyệt này không có Web Bluetooth. Hãy dùng Chrome hoặc Edge.',ble_unavailable:'Bluetooth đang tắt hoặc không khả dụng.',ble_not_found:'Không thấy Calendar-E hoặc bạn đã đóng cửa sổ chọn thiết bị.'},
+en:{app_subtitle:'EPD 4.2 WBR · 400×300 · nRF51822/S130 · protocol v10 · Universal v3.0 Preview',interface_language:'Web + device language',workspace_title:'Image Studio',cover:'Cover',contain:'Contain',reset_adjustments:'Reset',edit_view:'Edited image',preview_view:'3-color bitmap',zoom:'Zoom',brightness:'Brightness',contrast:'Contrast',red_detection:'Red detection',dither_strength:'Dithering strength',algorithm:'Algorithm',preview_layer:'Preview layer',refresh_bitmap:'Refresh bitmap',export:'Export .epd3',not_converted:'Not converted',live_preview:'Live preview + cache',conversion_hint:'Conversion only runs when image or parameters change.',qr_title:'QR Setup Studio',qr_intro:'Upload an image or paste a payload; rebuild VietQR, Visa/EMVCo, Alipay, WeChat Pay, or generic QR on an exact integer module grid.',auto_scan:'Auto Scan',center_logo:'Center logo',build_qr_layout:'Build QR screen',qr_hint:'QR on the right; supports VietQR, Visa/EMVCo, Alipay, WeChat Pay, and generic payloads.',qr_provider:'QR platform',qr_payload:'Existing QR payload',bluetooth_title:'Bluetooth',connect:'Scan and connect',disconnect:'Disconnect',disconnected:'Disconnected',connected:'Connected',device_info_empty:'Device information has not been read.',initial_status:'Press Scan and connect; the browser chooser opens and GATT starts immediately without retries.',sleep_connect_hint:'After power-on, Calendar-E keeps BLE available for 15 minutes even when the provisional clock reads 00:00. Until time is synchronized it never enters brain sleep and still advertises for about six seconds each minute; every later connection or valid interaction resets a five-minute window.',open_access_note:'Open Access · no Owner, Admin, or access key required.',widget_title:'Display board',lunar_calendar:'Show lunar dates in Clock and Calendar',show_standby:'Standby',show_clock:'Clock · sync time',show_calendar:'Calendar',show_image:'Current image / QR',widget_rule:'Only one widget is active at a time.',widget_hint:'Sending an image switches to Image/QR automatically; Clock refresh cannot draw over it.',note_title:'Clock footer note',note_label:'Up to 50 characters; black text with red underline',save_note:'Save note',note_hint:'The browser mirrors the note and resends it on connection; firmware avoids Flash writes.',stream_title:'Direct image stream',upload:'Send and open Image/QR',abort:'Abort',no_flash:'does not write image data to MCU Flash',advanced_title:'Advanced diagnostics',read_diagnostics:'Read statistics',led_test:'Test LED',power_policy:'BLE stays active for 15 minutes only after power-on; later connections or actions reopen five minutes. It then advertises for about six seconds each minute. The display clears and sleeps from 00:30 to 06:00.',protocol_title:'Protocol v10 · Universal v3.0 Preview',protocol_hint:'4 independent widgets · UTF-8 note · adaptive BLE · auto sleep · exact QR · ACK streaming.',ble_unsupported:'This browser has no Web Bluetooth support. Use Chrome or Edge.',ble_unavailable:'Bluetooth is off or unavailable.',ble_not_found:'Calendar-E was not found, or the chooser was closed.'}}
+;
+I18N.zh={interface_language:'网页与设备语言',workspace_title:'图像工作室',cover:'填满',contain:'适应',reset_adjustments:'重置',edit_view:'编辑图像',preview_view:'三色位图',zoom:'缩放',brightness:'亮度',contrast:'对比度',red_detection:'红色识别',dither_strength:'抖动强度',algorithm:'算法',preview_layer:'预览图层',refresh_bitmap:'刷新位图',export:'导出 .epd3',not_converted:'尚未转换',qr_title:'二维码工作室',auto_scan:'自动扫描',center_logo:'中心标志',build_qr_layout:'生成二维码画面',qr_provider:'二维码平台',qr_payload:'现有二维码内容',bluetooth_title:'蓝牙',connect:'扫描并连接',disconnect:'断开连接',disconnected:'未连接',connected:'已连接',device_info_empty:'尚未读取设备信息。',initial_status:'点击扫描并连接。',widget_title:'显示面板',lunar_calendar:'在时钟和日历中显示农历',show_standby:'待机画面',show_clock:'时钟 · 同步时间',show_calendar:'月历',show_image:'当前图像 / 二维码',note_title:'底部备注',note_label:'最多 50 个字符；黑字红色下划线',save_note:'保存备注',stream_title:'直接发送图像',upload:'发送并打开图像/二维码',abort:'取消',advanced_title:'高级诊断',read_diagnostics:'读取统计',led_test:'测试 LED',standby_builder_title:'待机二维码',hosted_url:'托管网页地址',build_standby:'生成待机画面',export_standby:'导出 PNG',standby_waiting:'等待真实托管地址，不生成虚假二维码。',universal_title:'通用控制',ota_title:'OTA 与恢复',validate_package:'验证升级包',start_ota:'开始 OTA',scheduler_title:'计划任务',sleep_start:'睡眠',wake_time:'唤醒',apply_scheduler:'应用计划',theme_title:'主题与布局',apply_theme:'应用主题',plugins_title:'组件与插件',battery_title:'电池与功耗分析',calibrate_battery:'校准电池',power_profile:'运行功耗分析',recovery_title:'恢复与回滚',recovery_image:'恢复镜像',rollback:'回滚',ble_unsupported:'此浏览器不支持 Web Bluetooth，请使用 Chrome 或 Edge。',ble_unavailable:'蓝牙已关闭或不可用。',ble_not_found:'未找到 Calendar-E，或设备选择窗口已关闭。'};
+let uiLanguage=localStorage.getItem('calendarE.uiLanguage')||'vi';
+const $=id=>document.getElementById(id);function t(k){return I18N[uiLanguage]?.[k]||I18N.vi[k]||k}function log(text,kind=''){const el=$('status');el.textContent=text;el.className='status '+kind}
+function applyUiLanguage(language){uiLanguage=['vi','en','zh'].includes(language)?language:'vi';document.documentElement.lang=uiLanguage;localStorage.setItem('calendarE.uiLanguage',uiLanguage);document.querySelectorAll('[data-i18n]').forEach(el=>{const v=t(el.dataset.i18n);if(v)el.textContent=v});$('webLanguage').value=uiLanguage;if(!server)$('bleState').textContent=t('disconnected')}
+$('webLanguage').onchange=async()=>{applyUiLanguage($('webLanguage').value);if(server){try{await setDeviceLanguage();log(uiLanguage==='en'?'Web and device language updated.':'Đã đổi ngôn ngữ Web và thiết bị.','ok')}catch(e){log(e.message,'danger')}}};
+
+const W=400,H=300,ROW=50,PLANE=15000,TOTAL=30000,CHUNK=17;
+const UUID={service:'7f510000-1b15-4fdb-8c6f-2f09b1d00001',cmd:'7f510001-1b15-4fdb-8c6f-2f09b1d00001',data:'7f510002-1b15-4fdb-8c6f-2f09b1d00001',status:'7f510003-1b15-4fdb-8c6f-2f09b1d00001'};
+const CMD={PING:1,TIME:2,CLOCK:3,CALENDAR:4,IMAGE:5,CONFIG:6,DEVICE:7,SYSTEM_OFF:8,DFU:9,STANDBY:0x0A,LANGUAGE:0x0B,CAPABILITIES:0x0C,DIAGNOSTICS:0x0D,LED_TEST:0x0E,REBOOT:0x0F,BEGIN:0x10,END:0x11,ABORT:0x12,POWER_STATUS:0x16,NOTE_BEGIN:0x18,NOTE_CHUNK:0x19,NOTE_COMMIT:0x1A,LUNAR:0x1B};
+const DISPLAY_ACTION={STANDBY:1,CLOCK:2,CALENDAR:3,IMAGE:4,BLANK:5};
+const ST={INFO:0x80,READY:0x81,ACK:0x82,DONE:0x83,DEVICE:0x84,CAPABILITIES:0x85,DIAGNOSTICS:0x86,EVENT:0x87,POWER:0x89,ERROR:0xE0,BAD_CMD:0xE1,BAD_ARG:0xE2,BAD_SEQ:0xE3,BAD_CRC:0xE4,BUSY:0xE5,NO_IMAGE:0xE6,EPD:0xE7,OVERFLOW:0xE8,UNSUPPORTED:0xE9};
+const CAP={STREAM:1<<0,PARTIAL:1<<1,SYSTEM_OFF:1<<2,OTA:1<<3,PACKBITS:1<<4,BILINGUAL:1<<5,STANDBY:1<<6,DIAGNOSTICS:1<<7,LED_TEST:1<<8,LOW_POWER_BLE:1<<9,GHOST_GUARD:1<<10,EVENT_STATUS:1<<11,REBOOT:1<<12,SMART_BLE:1<<13,NIGHT_MODE:1<<15,CONTINUOUS_BOOT_ADV:1<<17,OPEN_ACCESS:1<<18,BATTERY_PERCENT:1<<19,WIDGET_MODEL:1<<20,USER_NOTE:1<<21,AUTO_SLEEP:1<<22,VIETNAMESE_FONT:1<<23,LUNAR_CALENDAR:1<<24};
+const TARGET={0:'Universal 16K',1:'nRF51802',2:'nRF51822'},FW_CHANNEL={0:'',1:'alpha',2:'beta',3:'rc'};const PROTOCOL_VERSION=10;
+
+const edit=$('edit'),preview=$('preview'),ectx=edit.getContext('2d',{willReadFrequently:true}),pctx=preview.getContext('2d');const sourceCanvas=document.createElement('canvas'),sctx=sourceCanvas.getContext('2d',{willReadFrequently:true});sourceCanvas.width=W;sourceCanvas.height=H;
+let image=null,imageRevision=0,panX=0,panY=0,scale=1,rotation=0,drag=false,lastX=0,lastY=0,bitmap=null,blackPlane=null,redPlane=null,lastConvertKey='',activeWorkspaceView='edit',livePreviewTimer=null;
+function updateControlValues(){$('zoomValue').textContent=(+$('zoom').value).toFixed(2)+'×';$('brightnessValue').textContent=$('brightness').value;$('contrastValue').textContent=$('contrast').value;$('redThresholdValue').textContent=$('redThreshold').value;$('ditherStrengthValue').textContent=$('ditherStrength').value+'%'}
+function setWorkspaceView(view){activeWorkspaceView=view==='preview'?'preview':'edit';edit.classList.toggle('active',activeWorkspaceView==='edit');preview.classList.toggle('active',activeWorkspaceView==='preview');$('showEditView').classList.toggle('active',activeWorkspaceView==='edit');$('showPreviewView').classList.toggle('active',activeWorkspaceView==='preview');if(activeWorkspaceView==='preview'&&image)convert(true)}
+function renderSource(){sctx.save();sctx.fillStyle='white';sctx.fillRect(0,0,W,H);if(image){sctx.translate(W/2+panX,H/2+panY);sctx.rotate(rotation*Math.PI/180);sctx.scale(scale,scale);sctx.drawImage(image,-image.width/2,-image.height/2)}sctx.restore()}
+function correction(v){const b=+$('brightness').value,c=+$('contrast').value,f=(259*(c+255))/(255*(259-c));return Math.max(0,Math.min(255,f*(v-128)+128+b))}
+function renderEditor(){renderSource();const src=sctx.getImageData(0,0,W,H),out=ectx.createImageData(W,H);for(let i=0;i<src.data.length;i+=4){out.data[i]=correction(src.data[i]);out.data[i+1]=correction(src.data[i+1]);out.data[i+2]=correction(src.data[i+2]);out.data[i+3]=255}ectx.putImageData(out,0,0)}
+function scheduleLivePreview(){if(!image)return;clearTimeout(livePreviewTimer);livePreviewTimer=setTimeout(()=>convert(true),100)}function refreshWorkspace(){updateControlValues();renderEditor();scheduleLivePreview()}
+function fit(mode){if(!image)return;const swap=Math.abs(rotation%180)===90,iw=swap?image.height:image.width,ih=swap?image.width:image.height;scale=mode==='cover'?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih);panX=panY=0;$('zoom').value=scale;imageRevision++;refreshWorkspace()}
+async function loadImageFile(file){
+    if(!file)return;
+    if(image&&typeof image.close==='function')image.close();
+    image=await bitmapFromFile(file);
+    rotation=0;bitmap=null;lastConvertKey='';imageRevision++;
+    fit('cover');
+    await convert(true);
+    setWorkspaceView('preview');
+    localStorage.setItem('calendarE.lastImageName',file.name||'image');
+    log(`Đã nạp và tự chuyển ảnh · ${file.name||'image'}`,'ok')
+}
+
+const EDITOR_SETTING_IDS=['brightness','contrast','redThreshold','ditherStrength','dither','previewLayer'];
+function persistEditorSettings(){
+    const data={};for(const id of EDITOR_SETTING_IDS)data[id]=$(id).value;
+    localStorage.setItem('calendarE.editorSettings',JSON.stringify(data))
+}
+function restoreEditorSettings(){
+    try{
+        const data=JSON.parse(localStorage.getItem('calendarE.editorSettings')||'{}');
+        for(const id of EDITOR_SETTING_IDS)if(data[id]!=null)$(id).value=data[id]
+    }catch(_){}
+}
+async function importDroppedFile(file){
+    if(!file||!file.type.startsWith('image/'))return;
+    await loadImageFile(file)
+}
+function installImageImport(){
+    const zone=$('imageDropZone');
+    for(const type of ['dragenter','dragover'])zone.addEventListener(type,e=>{e.preventDefault();zone.classList.add('drag')});
+    for(const type of ['dragleave','drop'])zone.addEventListener(type,e=>{e.preventDefault();zone.classList.remove('drag')});
+    zone.addEventListener('drop',e=>importDroppedFile(e.dataTransfer?.files?.[0]).catch(err=>log(err.message,'danger')));
+    document.addEventListener('paste',e=>{
+        const file=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));
+        if(file)importDroppedFile(file).catch(err=>log(err.message,'danger'))
+    })
+}
+$('file').onchange=()=>loadImageFile($('file').files[0]).catch(e=>log(e.message,'danger'));$('fitCover').onclick=()=>fit('cover');$('fitContain').onclick=()=>fit('contain');$('rotL').onclick=()=>{rotation=(rotation-90)%360;fit('cover')};$('rotR').onclick=()=>{rotation=(rotation+90)%360;fit('cover')};$('resetAdjustments').onclick=()=>{$('brightness').value='0';$('contrast').value='12';$('redThreshold').value='28';$('ditherStrength').value='100';$('dither').value='floyd';persistEditorSettings();if(image){rotation=0;fit('cover')}else refreshWorkspace()};$('zoom').oninput=()=>{scale=+$('zoom').value;imageRevision++;refreshWorkspace()};for(const id of ['brightness','contrast'])$(id).oninput=()=>{imageRevision++;persistEditorSettings();refreshWorkspace()};for(const id of ['redThreshold','ditherStrength'])$(id).oninput=()=>{imageRevision++;persistEditorSettings();scheduleLivePreview();updateControlValues()};$('dither').onchange=()=>{imageRevision++;persistEditorSettings();scheduleLivePreview()};$('previewLayer').onchange=()=>{persistEditorSettings();renderPreviewLayer()};$('showEditView').onclick=()=>setWorkspaceView('edit');$('showPreviewView').onclick=()=>setWorkspaceView('preview');
+function pointerXY(e){const r=edit.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}edit.onpointerdown=e=>{if(!image)return;drag=true;edit.setPointerCapture(e.pointerId);[lastX,lastY]=pointerXY(e)};edit.onpointermove=e=>{if(!drag)return;const[x,y]=pointerXY(e);panX+=x-lastX;panY+=y-lastY;lastX=x;lastY=y;imageRevision++;refreshWorkspace()};edit.onpointerup=edit.onpointercancel=()=>drag=false;
+function nearest(r,g,b){const redScore=r-Math.max(g,b),threshold=+$('redThreshold').value;if(redScore>threshold&&r>78)return[220,0,0,2];const lum=.299*r+.587*g+.114*b;return lum<135?[0,0,0,1]:[255,255,255,0]}
+function addErr(work,x,y,er,eg,eb,w){if(x<0||x>=W||y<0||y>=H)return;const i=(y*W+x)*3;work[i]+=er*w;work[i+1]+=eg*w;work[i+2]+=eb*w}
+function conversionKey(){return[imageRevision,$('brightness').value,$('contrast').value,$('redThreshold').value,$('ditherStrength').value,$('dither').value].join('|')}
+function convert(silent=false){if(!image){if(!silent)log(uiLanguage==='en'?'Choose an image first.':'Chưa chọn ảnh.','danger');return}const key=conversionKey();if(bitmap&&key===lastConvertKey){renderPreviewLayer();if(!silent)log('Bitmap cache hit.','ok');return}clearTimeout(livePreviewTimer);renderSource();const src=sctx.getImageData(0,0,W,H),work=new Float32Array(W*H*3);for(let i=0,j=0;i<src.data.length;i+=4,j+=3){work[j]=correction(src.data[i]);work[j+1]=correction(src.data[i+1]);work[j+2]=correction(src.data[i+2])}const black=new Uint8Array(PLANE);black.fill(255);const red=new Uint8Array(PLANE);red.fill(255);let nb=0,nr=0;const mode=$('dither').value,strength=+$('ditherStrength').value/100,bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];for(let y=0;y<H;y++){const reverse=(mode==='floyd'||mode==='atkinson')&&(y&1),start=reverse?W-1:0,end=reverse?-1:W,step=reverse?-1:1;for(let x=start;x!==end;x+=step){const wi=(y*W+x)*3;let r=work[wi],g=work[wi+1],b=work[wi+2];if(mode==='bayer'){const n=(bayer[y&3][x&3]-7.5)*11*strength;r+=n;g+=n;b+=n}const q=nearest(r,g,b);if(q[3]===1){black[y*ROW+(x>>3)]&=~(0x80>>(x&7));nb++}else if(q[3]===2){red[y*ROW+(x>>3)]&=~(0x80>>(x&7));nr++}if(mode==='floyd'||mode==='atkinson'){const er=(r-q[0])*strength,eg=(g-q[1])*strength,eb=(b-q[2])*strength,s=reverse?-1:1;if(mode==='floyd'){addErr(work,x+s,y,er,eg,eb,7/16);addErr(work,x-s,y+1,er,eg,eb,3/16);addErr(work,x,y+1,er,eg,eb,5/16);addErr(work,x+s,y+1,er,eg,eb,1/16)}else for(const[dx,dy]of[[s,0],[2*s,0],[-s,1],[0,1],[s,1],[0,2]])addErr(work,x+dx,y+dy,er,eg,eb,1/8)}}}blackPlane=black;redPlane=red;bitmap=new Uint8Array(TOTAL);bitmap.set(black);bitmap.set(red,PLANE);lastConvertKey=key;$('stats').textContent=`${uiLanguage==='en'?'Black':'Đen'} ${nb} · ${uiLanguage==='en'?'Red':'Đỏ'} ${nr} · ${uiLanguage==='en'?'White':'Trắng'} ${W*H-nb-nr}`;$('export').disabled=false;setBle(!!server);renderPreviewLayer();if(!silent)log(uiLanguage==='en'?'Three-color bitmap refreshed.':'Đã làm mới bitmap 3 màu.','ok')}
+function planeColored(plane,x,y){return(plane[y*ROW+(x>>3)]&(0x80>>(x&7)))===0}function renderPreviewLayer(){if(!blackPlane||!redPlane){pctx.fillStyle='white';pctx.fillRect(0,0,W,H);return}const layer=$('previewLayer').value,out=pctx.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,b=planeColored(blackPlane,x,y),r=planeColored(redPlane,x,y);let c=[255,255,255];if((layer==='color'||layer==='black')&&b)c=[0,0,0];if((layer==='color'||layer==='red')&&r)c=[220,0,0];out.data[i]=c[0];out.data[i+1]=c[1];out.data[i+2]=c[2];out.data[i+3]=255}pctx.putImageData(out,0,0)}
+$('convert').onclick=()=>{convert(false);if(image)setWorkspaceView('preview')};$('export').onclick=()=>{if(!bitmap)return;const blob=new Blob([bitmap],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calendar_e_400x300.epd3';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+function crc32(bytes){let c=0xFFFFFFFF;for(const v of bytes){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xEDB88320:0)}return(c^0xFFFFFFFF)>>>0}function packBits(input){const out=[];let i=0;while(i<input.length){let run=1;while(i+run<input.length&&run<128&&input[i+run]===input[i])run++;if(run>=3){out.push(257-run,input[i]);i+=run;continue}const start=i;i+=run;while(i<input.length&&i-start<128){run=1;while(i+run<input.length&&run<128&&input[i+run]===input[i])run++;if(run>=3)break;i+=Math.min(run,128-(i-start))}out.push(i-start-1);for(let j=start;j<i;j++)out.push(input[j])}return new Uint8Array(out)}
+
+let qrBitmap=null,qrCropCanvas=null,qrPayload='';
+const BANKS={'970422':'MB BANK','970436':'VIETCOMBANK','970415':'VIETINBANK','970418':'BIDV','970405':'AGRIBANK','970407':'TECHCOMBANK','970432':'VPBANK','970423':'TPBANK','970403':'SACOMBANK','970416':'ACB','970443':'SHB','970437':'HDBANK','970448':'OCB','970441':'VIB','970454':'VIET CAPITAL BANK','970449':'LPBANK','970438':'BAOVIET BANK','970452':'KIENLONG BANK'};
+const QR_PROVIDER_NAMES={vietqr:'VietQR / NAPAS',visa:'Visa / EMVCo',alipay:'Alipay',wechat:'WeChat Pay',generic:'International QR'};
+const QR_FOOTER='ĐOÀN TRƯỜNG CHINH · 0355922866 · TECHCOMBANK';
+function parseTlv(text){const result={};let i=0;while(i+4<=text.length){const tag=text.slice(i,i+2),len=Number(text.slice(i+2,i+4));if(!Number.isInteger(len)||len<0||i+4+len>text.length)break;result[tag]=text.slice(i+4,i+4+len);i+=4+len}return result}
+function parseVietQr(payload){const top=parseTlv(payload);let merchant={};for(let n=26;n<=51;n++){const v=top[String(n).padStart(2,'0')];if(v&&v.includes('A000000727')){merchant=parseTlv(v);break}}const provider=parseTlv(merchant['01']||'');const bankBin=provider['00']||'',account=provider['01']||'',owner=(top['59']||'').replace(/\s+/g,' ').trim();return{owner,account,bankBin,bank:BANKS[bankBin]||bankBin}}
+function detectQrProvider(payload){const value=String(payload||'').trim();if(value.includes('A000000727'))return'vietqr';if(/(^|\W)(alipay|qr\.alipay\.com)(\W|$)/i.test(value))return'alipay';if(/(^wxp:|weixin:|weixin\.qq\.com|wechat)/i.test(value))return'wechat';if(/A000000003|visa/i.test(value))return'visa';return'generic'}
+function applyProviderLabels(provider){const labels={vietqr:['CHỦ TÀI KHOẢN','SỐ TÀI KHOẢN','NGÂN HÀNG'],visa:['CHỦ THẺ / MERCHANT','THAM CHIẾU','VISA / EMVCO'],alipay:['NGƯỜI NHẬN','ALIPAY ID','ALIPAY'],wechat:['NGƯỜI NHẬN','WECHAT ID','WECHAT PAY'],generic:['NGƯỜI NHẬN','THAM CHIẾU','NỀN TẢNG']}[provider]||['NGƯỜI NHẬN','THAM CHIẾU','NỀN TẢNG'];for(let i=1;i<=3;i++)$('qrLabel'+i).value=labels[i-1]}
+async function bitmapFromFile(file){
+    if(typeof createImageBitmap==='function'){
+        try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){
+            try{return await createImageBitmap(file)}catch(__){}
+        }
+    }
+    const url=URL.createObjectURL(file),img=new Image();
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+    URL.revokeObjectURL(url);return img
+}
+function makeQrCrop(bitmap,box){const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});let sx=0,sy=0,sw=bitmap.width,sh=bitmap.height;if(box){const pad=Math.max(box.width,box.height)*.04;sx=Math.max(0,box.x-pad);sy=Math.max(0,box.y-pad);sw=Math.min(bitmap.width-sx,box.width+pad*2);sh=Math.min(bitmap.height-sy,box.height+pad*2)}else{const side=Math.min(bitmap.width,bitmap.height);sx=(bitmap.width-side)/2;sy=(bitmap.height-side)/2;sw=sh=side}c.width=220;c.height=220;ctx.imageSmoothingEnabled=false;ctx.fillStyle='white';ctx.fillRect(0,0,220,220);ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,220,220);return c}
+async function decodeQrBitmap(bitmap){
+    if('BarcodeDetector'in window){
+        try{
+            const formats=typeof BarcodeDetector.getSupportedFormats==='function'?await BarcodeDetector.getSupportedFormats():['qr_code'];
+            if(formats.includes('qr_code')){
+                const detector=new BarcodeDetector({formats:['qr_code']});
+                const found=await detector.detect(bitmap);
+                const hit=found.find(x=>x.rawValue);
+                if(hit)return{rawValue:hit.rawValue,boundingBox:hit.boundingBox,engine:'BarcodeDetector'}
+            }
+        }catch(e){console.warn('BarcodeDetector failed',e)}
+    }
+    if(typeof window.jsQR==='function'){
+        const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+        c.width=bitmap.width;c.height=bitmap.height;ctx.drawImage(bitmap,0,0);
+        const data=ctx.getImageData(0,0,c.width,c.height);
+        const hit=window.jsQR(data.data,c.width,c.height,{inversionAttempts:'attemptBoth'});
+        if(hit){
+            const pts=Object.values(hit.location||{}).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+            let boundingBox=null;
+            if(pts.length){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);boundingBox={x:left,y:top,width:right-left,height:bottom-top}}
+            return{rawValue:hit.data||'',boundingBox,engine:'jsQR'}
+        }
+    }
+    return null
+}
+async function scanQrImage(file=$('qrFile').files[0]){
+    if(!file)throw Error('Chưa chọn ảnh QR.');
+    $('scanQr').classList.add('busy');
+    $('qrScanState').textContent='Đang tự quét QR và đọc payload…';
+    $('qrScanState').className='note muted';
+    try{
+        if(qrBitmap&&typeof qrBitmap.close==='function')qrBitmap.close();
+        qrBitmap=await bitmapFromFile(file);
+        const detection=await decodeQrBitmap(qrBitmap);
+        qrPayload=detection?.rawValue||'';
+        qrCropCanvas=makeQrCrop(qrBitmap,detection?.boundingBox);
+        if(qrPayload){
+            $('qrPayloadInput').value=qrPayload;
+            const provider=detectQrProvider(qrPayload);
+            $('qrProvider').value=provider;
+            applyProviderLabels(provider);
+            if(provider==='vietqr'){
+                const info=parseVietQr(qrPayload);
+                if(info.owner)$('qrValue1').value=info.owner;
+                if(info.account)$('qrValue2').value=info.account;
+                if(info.bank)$('qrValue3').value=info.bank
+            }
+            persistQrFields();
+            $('qrScanState').textContent=`✓ QR detected · ${detection.engine} · ${QR_PROVIDER_NAMES[provider]} · ${qrPayload.length} chars`;
+            $('qrScanState').className='note ok';
+            if($('autoBuildQr').checked)await buildQrLayout()
+        }else{
+            $('qrScanState').textContent='Không giải mã được payload. Web sẽ dùng vùng QR fallback; để nét sạch tuyệt đối hãy dán payload/link thanh toán vào ô Payload QR.';
+            $('qrScanState').className='note warn'
+        }
+    }finally{$('scanQr').classList.remove('busy')}
+}
+function persistQrFields(){
+    const data={autoBuild:$('autoBuildQr').checked,center:$('qrCenterLogo').value,provider:$('qrProvider').value};
+    for(let i=1;i<=3;i++){data['label'+i]=$('qrLabel'+i).value;data['value'+i]=$('qrValue'+i).value}
+    localStorage.setItem('calendarE.qrSettings.v2',JSON.stringify(data))
+}
+function restoreQrFields(){
+    try{
+        const data=JSON.parse(localStorage.getItem('calendarE.qrSettings.v2')||'{}');
+        if(data.autoBuild!=null)$('autoBuildQr').checked=!!data.autoBuild;
+        if(data.center)$('qrCenterLogo').value=data.center;
+        if(data.provider)$('qrProvider').value=data.provider;
+        for(let i=1;i<=3;i++){
+            if(data['label'+i]!=null)$('qrLabel'+i).value=data['label'+i];
+            if(data['value'+i]!=null)$('qrValue'+i).value=data['value'+i]
+        }
+    }catch(_){}
+}
+$('scanQr').onclick=()=>scanQrImage().catch(e=>{$('qrScanState').textContent=e.message;$('qrScanState').className='note danger'});
+$('qrFile').onchange=()=>scanQrImage($('qrFile').files[0]).catch(e=>{$('qrScanState').textContent=e.message;$('qrScanState').className='note danger'});
+$('autoBuildQr').onchange=persistQrFields;$('qrCenterLogo').onchange=persistQrFields;
+$('qrProvider').onchange=()=>{applyProviderLabels($('qrProvider').value);persistQrFields()};
+$('qrPayloadInput').oninput=()=>{qrPayload=$('qrPayloadInput').value.trim()};
+for(let i=1;i<=3;i++)for(const prefix of ['qrLabel','qrValue'])$(prefix+i).oninput=persistQrFields;
+function fitText(ctx,text,maxWidth,startSize,minSize=10){let size=startSize;while(size>minSize){ctx.font=`700 ${size}px system-ui`;if(ctx.measureText(text).width<=maxWidth)break;size--}return size}
+function drawQrWbr(ctx,source,x,y,size,centerMode){const tmp=document.createElement('canvas');tmp.width=tmp.height=size;const t=tmp.getContext('2d',{willReadFrequently:true});t.imageSmoothingEnabled=false;t.fillStyle='white';t.fillRect(0,0,size,size);t.drawImage(source,0,0,size,size);const img=t.getImageData(0,0,size,size);for(let i=0;i<img.data.length;i+=4){const lum=.299*img.data[i]+.587*img.data[i+1]+.114*img.data[i+2],v=lum<145?0:255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}t.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(tmp,x,y)}
+function drawExactQr(ctx,payload,x,y,size,centerMode){if(!payload||typeof window.qrcode!=='function')return false;try{const qr=window.qrcode(0,'M');qr.addData(payload);qr.make();const count=qr.getModuleCount(),quiet=4,scale=Math.floor(size/(count+quiet*2));if(scale<1)return false;const actual=(count+quiet*2)*scale,ox=x+Math.floor((size-actual)/2),oy=y+Math.floor((size-actual)/2);ctx.fillStyle='white';ctx.fillRect(x,y,size,size);ctx.fillStyle='#000';for(let row=0;row<count;row++)for(let col=0;col<count;col++)if(qr.isDark(row,col))ctx.fillRect(ox+(col+quiet)*scale,oy+(row+quiet)*scale,scale,scale);if(centerMode==='red'){const side=Math.max(scale*3,Math.floor(count*scale*.09)),cx=x+Math.floor(size/2),cy=y+Math.floor(size/2);ctx.fillStyle='white';ctx.fillRect(cx-Math.floor(side*.65),cy-Math.floor(side*.65),Math.floor(side*1.3),Math.floor(side*1.3));ctx.fillStyle='#d40000';ctx.fillRect(cx-Math.floor(side/2),cy-Math.floor(side/2),side,side)}return true}catch(e){console.warn('Exact QR rebuild failed',e);return false}}
+async function setEditorFromCanvas(canvas,exact=false){if(exact){$('brightness').value='0';$('contrast').value='0';$('redThreshold').value='24';$('ditherStrength').value='0';$('dither').value='none';persistEditorSettings();updateControlValues()}const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=canvas.toDataURL('image/png')});image=img;rotation=0;scale=1;panX=panY=0;$('zoom').value=1;imageRevision++;bitmap=null;lastConvertKey='';refreshWorkspace();convert(true);setWorkspaceView('preview')}
+async function buildQrLayout(){const payload=$('qrPayloadInput').value.trim()||qrPayload;if(!qrCropCanvas&&!payload){if(qrBitmap)qrCropCanvas=makeQrCrop(qrBitmap,null);else throw Error('Hãy scan ảnh QR hoặc dán payload/link thanh toán trước.')}qrPayload=payload;const provider=$('qrProvider').value||detectQrProvider(payload);const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,W,H);ctx.fillStyle='#d40000';const title=provider==='vietqr'?(uiLanguage==='en'?'SCAN TO PAY':'QUÉT ĐỂ THANH TOÁN'):`${QR_PROVIDER_NAMES[provider]||'QR'} · PAY`;ctx.font=`700 ${fitText(ctx,title,370,19,13)}px system-ui`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(title,16,28);ctx.fillRect(16,36,372,3);const labels=[$('qrLabel1').value,$('qrLabel2').value,$('qrLabel3').value],values=[$('qrValue1').value,$('qrValue2').value,$('qrValue3').value],ys=[75,145,215];for(let i=0;i<3;i++){ctx.fillStyle='#111';ctx.font='600 11px system-ui';ctx.fillText(labels[i]||`LABEL ${i+1}`,16,ys[i]);ctx.font=`700 ${fitText(ctx,values[i]||'—',172,17,11)}px system-ui`;ctx.fillText(values[i]||'—',16,ys[i]+25);ctx.fillStyle='#d40000';ctx.fillRect(16,ys[i]+35,172,3)}const exact=drawExactQr(ctx,payload,210,52,174,$('qrCenterLogo').value);if(!exact){if(!qrCropCanvas)throw Error('Payload QR quá dày cho khung 174 px. Hãy dùng QR gốc ngắn hơn hoặc tải ảnh QR để dùng fallback.');drawQrWbr(ctx,qrCropCanvas,210,52,174,$('qrCenterLogo').value)}ctx.strokeStyle='#d40000';ctx.lineWidth=2;ctx.strokeRect(205,47,184,184);ctx.fillStyle='#555';ctx.font=`500 ${fitText(ctx,QR_FOOTER,374,9,6)}px system-ui`;ctx.textAlign='center';ctx.fillText(QR_FOOTER,200,286);await setEditorFromCanvas(c,true);log(exact?`Đã dựng ${QR_PROVIDER_NAMES[provider]} theo module nguyên pixel; không dithering.`:'Đã dựng QR fallback bằng threshold nguyên pixel.','ok')}
+$('buildQrLayout').onclick=()=>buildQrLayout().catch(e=>log(e.message,'danger'));
+
+let device=null,server=null,cmdChar=null,dataChar=null,statusChar=null,statusQueue=[],statusWaiters=[],deviceCapsLegacy=0,deviceCaps=0,deviceWindow=8,connectedProtocol=0,dataTraceCounter=0,manualDisconnect=false,connectionBusy=false,uploadInProgress=false;
+function failStatusWaiters(message){const error=new Error(message);for(const w of statusWaiters.splice(0))w.reject(error);statusQueue.length=0}
+function bluetoothEnvironmentError(){return('bluetooth'in navigator)?'':t('ble_unsupported')}
+function setBle(enabled){const ready=!!enabled&&!!server?.connected;document.querySelectorAll('.requiresBle').forEach(x=>x.disabled=!ready||uploadInProgress);$('disconnect').disabled=!ready||uploadInProgress;$('connect').disabled=ready||uploadInProgress||connectionBusy||!!bluetoothEnvironmentError();$('upload').disabled=!(ready&&bitmap&&!uploadInProgress);$('showImage').disabled=!(ready&&bitmap&&!uploadInProgress);$('abort').disabled=!(ready&&uploadInProgress);$('readDiagnostics').disabled=!(ready&&!uploadInProgress&&(deviceCaps&CAP.DIAGNOSTICS));$('ledTest').disabled=!(ready&&!uploadInProgress&&(deviceCaps&CAP.LED_TEST));$('rebootDevice').disabled=!(ready&&!uploadInProgress&&(deviceCaps&CAP.REBOOT));$('bleState').textContent=ready?t('connected'):t('disconnected');$('bleState').className='pill '+(ready?'ok':'');updateUniversalAvailability()}
+function trace(dir,label,data){if(!$('developerPanel').classList.contains('unlocked'))return;let text='';if(data instanceof Uint8Array||Array.isArray(data))text=Array.from(data).map(x=>x.toString(16).padStart(2,'0')).join(' ');else text=String(data??'');const el=$('packetLog'),line=`${new Date().toLocaleTimeString()} ${dir} ${label} ${text}\n`;el.textContent+=line;const lines=el.textContent.split('\n');if(lines.length>140)el.textContent=lines.slice(-140).join('\n');el.scrollTop=el.scrollHeight}
+function parseStatus(e){const value=e?.target?.value;if(!value)return;const b=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);if(b.length!==10){trace('RX','STATUS',`invalid length=${b.length}`);return}const st={code:b[0],version:b[1],state:b[2],flags:b[3],seq:b[4]|b[5]<<8,value:(b[6]|b[7]<<8|b[8]<<16|b[9]<<24)>>>0};trace('RX','STATUS',`code=0x${st.code.toString(16)} state=${st.state} seq=${st.seq} value=${st.value}`);let delivered=false;for(const w of[...statusWaiters]){let matched=false;try{matched=!!w.predicate(st)}catch(error){w.reject(error);statusWaiters.splice(statusWaiters.indexOf(w),1);continue}if(matched){w.resolve(st);statusWaiters.splice(statusWaiters.indexOf(w),1);delivered=true;break}}if(!delivered){statusQueue.push(st);if(statusQueue.length>60)statusQueue.shift()}if(st.code===ST.EVENT){const names={1:'display begin',2:'display done',3:'display error'};trace('EV','DISPLAY',`${names[st.state]||st.state} action=${st.flags}`)}if(st.code>=0xE0)log(`Error 0x${st.code.toString(16)} · seq ${st.seq} · value ${st.value}`,'danger')}
+function waitStatus(predicate,timeout=70000){for(let i=0;i<statusQueue.length;i++){if(predicate(statusQueue[i]))return Promise.resolve(statusQueue.splice(i,1)[0])}return new Promise((resolve,reject)=>{let timer=null;const w={predicate,reject:error=>{if(timer!==null)clearTimeout(timer);reject(error)},resolve:st=>{if(timer!==null)clearTimeout(timer);resolve(st)}};statusWaiters.push(w);timer=setTimeout(()=>{const i=statusWaiters.indexOf(w);if(i>=0)statusWaiters.splice(i,1);reject(Error('Timeout chờ status'))},timeout)})}
+async function writeCmd(bytes){if(!cmdChar||!server?.connected)throw Error('GATT command channel chưa sẵn sàng');const a=new Uint8Array(bytes);trace('TX','CMD',a);await cmdChar.writeValue(a)}
+async function writeData(packet){if(!dataChar||!server?.connected)throw Error('GATT data channel chưa sẵn sàng');if((dataTraceCounter++%64)===0)trace('TX','DATA',`seq=${packet[0]|packet[1]<<8}`);if(typeof dataChar.writeValueWithoutResponse==='function')await dataChar.writeValueWithoutResponse(packet);else await dataChar.writeValue(packet)}
+function targetName(id){return TARGET[id]||`Target ${id}`}
+function updateUniversalAvailability(){
+ const ready=!!server?.connected;
+ const has=cap=>ready&&!!(deviceCaps&cap);
+ const ota=has(CAP.OTA);
+ const start=$('startOta');if(start)start.disabled=!ota||!$('otaFile')?.files?.length;
+ const otaState=$('otaState');if(otaState&&!ota)otaState.textContent=ready?'Firmware has not unlocked OTA. Package tools remain available.':'Connect a device to negotiate OTA capability.';
+ for(const name of ['scheduler','theme','plugins','battery','recovery']){const card=document.querySelector(`[data-feature="${name}"]`);if(card)card.classList.add('cap-lock')}
+ if($('showStandby'))$('showStandby').disabled=!(has(CAP.STANDBY)&&!uploadInProgress);
+ if($('showImage'))$('showImage').disabled=!(has(CAP.WIDGET_MODEL)&&bitmap&&!uploadInProgress);
+ if($('upload'))$('upload').disabled=!(has(CAP.STREAM)&&bitmap&&!uploadInProgress);
+ if($('saveNote'))$('saveNote').disabled=!(has(CAP.USER_NOTE)&&!uploadInProgress);
+ if($('lunarCalendar'))$('lunarCalendar').disabled=!has(CAP.LUNAR_CALENDAR);
+ if($('readDiagnostics'))$('readDiagnostics').disabled=!(has(CAP.DIAGNOSTICS)&&!uploadInProgress);
+ if($('ledTest'))$('ledTest').disabled=!(has(CAP.LED_TEST)&&!uploadInProgress);
+}
+function renderCapabilities(){const list=[['STREAM',CAP.STREAM],['PARTIAL',CAP.PARTIAL],['PACKBITS',CAP.PACKBITS],['STANDBY',CAP.STANDBY],['DIAGNOSTICS',CAP.DIAGNOSTICS],['LED TEST',CAP.LED_TEST],['LOW POWER BLE',CAP.LOW_POWER_BLE],['GHOST GUARD',CAP.GHOST_GUARD],['CONTINUOUS BOOT BLE',CAP.CONTINUOUS_BOOT_ADV],['OPEN ACCESS',CAP.OPEN_ACCESS],['BATTERY %',CAP.BATTERY_PERCENT],['4 WIDGETS',CAP.WIDGET_MODEL],['USER NOTE',CAP.USER_NOTE],['AUTO SLEEP',CAP.AUTO_SLEEP],['VIETNAMESE FONT',CAP.VIETNAMESE_FONT],['OTA',CAP.OTA]];$('capabilities').innerHTML=list.map(([n,b])=>`<span class="pill ${(deviceCaps&b)?'cap-on':'cap-off'}">${(deviceCaps&b)?'✓':'–'} ${n}</span>`).join('');updateUniversalAvailability()}
+function clearGattState(){server=null;cmdChar=dataChar=statusChar=null;deviceCaps=deviceCapsLegacy=0;connectedProtocol=0;failStatusWaiters('Bluetooth disconnected');setBle(false);renderCapabilities()}
+function onDisconnected(){uploadInProgress=false;clearGattState();log('Bluetooth đã ngắt. Hãy bấm Quét và kết nối để thử lại.','warn');manualDisconnect=false}
+function stageTimeout(promise,label,ms=7000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label)),ms)})]).finally(()=>clearTimeout(timer))}
+async function connect(){if(connectionBusy)return false;connectionBusy=true;setBle(false);try{const error=bluetoothEnvironmentError();if(error)throw Error(error);if(server?.connected)return true;manualDisconnect=false;log('Đang mở hộp chọn Bluetooth…','warn');const selected=await navigator.bluetooth.requestDevice({filters:[{services:[UUID.service]},{namePrefix:'EPD-4.2'},{namePrefix:'EPD42'}],optionalServices:[UUID.service]});device=selected;device.removeEventListener('gattserverdisconnected',onDisconnected);device.addEventListener('gattserverdisconnected',onDisconnected,{once:true});log('Đã chọn thiết bị · đang mở GATT…','warn');server=await stageTimeout(device.gatt.connect(),'GATT connect quá 7 giây');if(!server?.connected)throw Error('GATT chưa kết nối');log('GATT đã mở · đang tìm service…','warn');const service=await stageTimeout(server.getPrimaryService(UUID.service),'Không tìm thấy Calendar-E service');cmdChar=await stageTimeout(service.getCharacteristic(UUID.cmd),'Không tìm thấy command characteristic');dataChar=await stageTimeout(service.getCharacteristic(UUID.data),'Không tìm thấy data characteristic');statusChar=await stageTimeout(service.getCharacteristic(UUID.status),'Không tìm thấy status characteristic');await stageTimeout(statusChar.startNotifications(),'Không bật được status notification');statusChar.removeEventListener('characteristicvaluechanged',parseStatus);statusChar.addEventListener('characteristicvaluechanged',parseStatus);setBle(true);statusQueue.length=0;await writeCmd([CMD.PING]);const hello=await waitStatus(x=>x.code===ST.INFO||x.code>=0xE0,5000);if(hello.code!==ST.INFO)throw Error(`Ping error 0x${hello.code.toString(16)}`);connectedProtocol=hello.version;if(connectedProtocol<7||connectedProtocol>PROTOCOL_VERSION)throw Error(`Protocol web v${PROTOCOL_VERSION}, firmware v${connectedProtocol}`);const channel=FW_CHANNEL[hello.state]||'dev',suffix=channel?`-${channel}${hello.seq}`:'';const fw=`${hello.value>>>24}.${(hello.value>>>16)&255}.${(hello.value>>>8)&255}${suffix}`;await writeCmd([CMD.DEVICE]);const info=await waitStatus(x=>x.code===ST.DEVICE||x.code>=0xE0,5000);if(info.code!==ST.DEVICE)throw Error('Device profile unavailable');deviceCapsLegacy=info.flags;deviceCaps=info.flags;deviceWindow=info.value&255;const flash=info.value>>>16,chunk=(info.value>>>8)&255;statusQueue.length=0;await writeCmd([CMD.CAPABILITIES]);const caps=await waitStatus(x=>x.code===ST.CAPABILITIES||x.code>=0xE0,5000);if(caps.code===ST.CAPABILITIES)deviceCaps=caps.value;renderCapabilities();$('deviceInfo').innerHTML=`MCU: <strong>${targetName(info.state)}</strong> · RAM ${info.seq} KiB · Flash ${flash} KiB<br>Firmware ${fw} · protocol v${connectedProtocol} · ${chunk} B × ${deviceWindow}/window`;await setClockConfig();await setDeviceLanguage();await setLunarConfig();try{await syncDeviceNote()}catch(noteError){console.warn(noteError)}setBle(true);log(`Connected · firmware ${fw} · Open Access · capability negotiation OK`,'ok');return true}catch(e){manualDisconnect=true;try{device?.removeEventListener('gattserverdisconnected',onDisconnected);if(device?.gatt?.connected)device.gatt.disconnect()}catch(_){}clearGattState();const message=e?.name==='NotFoundError'?t('ble_not_found'):(e?.message||String(e));log(message,'danger');manualDisconnect=false;throw e}finally{connectionBusy=false;setBle(!!server?.connected)}}
+async function initializeBluetoothUi(){setBle(false);const error=bluetoothEnvironmentError();if(error)log(error,'danger')}
+$('connect').onclick=()=>connect().catch(()=>{});
+$('disconnect').onclick=()=>{manualDisconnect=true;try{device?.gatt?.disconnect()}catch(_){clearGattState()}};
+async function simpleAction(command,timeout=70000){statusQueue.length=0;await writeCmd([command]);const s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,timeout);if(s.code!==ST.DONE)throw Error(`Device error 0x${s.code.toString(16)}`);return s}async function displayAction(command,action,timeout=70000){statusQueue.length=0;await writeCmd([command]);const s=await waitStatus(x=>(x.code===ST.EVENT&&x.flags===action&&(x.state===2||x.state===3))||x.code>=0xE0,timeout);if(s.code>=0xE0)throw Error(`Device error 0x${s.code.toString(16)}`);if(s.state!==2)throw Error('Display refresh failed');return s}async function syncTimeNow(){const d=new Date(),tz=Math.max(-48,Math.min(56,Math.round(-d.getTimezoneOffset()/15)));statusQueue.length=0;await writeCmd([CMD.TIME,d.getFullYear()&255,d.getFullYear()>>8,d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds(),tz&255]);const s=await waitStatus(x=>(x.code===ST.DONE&&x.value===0)||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Time sync failed')}async function setDeviceLanguage(){if(uiLanguage==='zh'){log('Web: 简体中文 · device language unavailable on this firmware','warn');return;}const language=uiLanguage==='en'?1:0;statusQueue.length=0;await writeCmd([CMD.LANGUAGE,language]);const s=await waitStatus(x=>(x.code===ST.DONE&&x.value===language)||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Language update failed')}async function setLunarConfig(){const enabled=$('lunarCalendar').checked?1:0;localStorage.setItem('calendarE.lunarCalendar',String(enabled));statusQueue.length=0;await writeCmd([CMD.LUNAR,enabled]);const s=await waitStatus(x=>(x.code===ST.DONE&&x.value===enabled)||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Lunar calendar update failed')}async function setClockConfig(){const minutes=1;statusQueue.length=0;await writeCmd([CMD.CONFIG,minutes]);const s=await waitStatus(x=>(x.code===ST.DONE&&x.value===minutes)||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Clock config failed')}
+function setActiveWidget(name){document.querySelectorAll('.widget-button').forEach(b=>b.classList.toggle('active',b.dataset.widget===name));localStorage.setItem('calendarE.activeWidget',name)}
+function clampNoteText(value){return[...String(value||'').normalize('NFC')].slice(0,50).join('')}
+function updateNoteCounter(){const v=clampNoteText($('deviceNote').value);if(v!==$('deviceNote').value)$('deviceNote').value=v;$('noteCounter').textContent=`${[...v].length} / 50`;return v}
+async function syncDeviceNote(){const text=updateNoteCounter(),bytes=new TextEncoder().encode(text);if(bytes.length>160)throw Error('Ghi chú UTF-8 vượt 160 byte.');localStorage.setItem('calendarE.deviceNote',text);statusQueue.length=0;await writeCmd([CMD.NOTE_BEGIN]);let s=await waitStatus(x=>x.code===ST.READY||x.code>=0xE0,5000);if(s.code!==ST.READY)throw Error('Không mở được bộ đệm ghi chú.');for(let off=0;off<bytes.length;off+=17){const chunk=bytes.subarray(off,Math.min(bytes.length,off+17));statusQueue.length=0;await writeCmd([CMD.NOTE_CHUNK,off,chunk.length,...chunk]);s=await waitStatus(x=>x.code===ST.ACK||x.code>=0xE0,5000);if(s.code!==ST.ACK)throw Error('Gửi ghi chú thất bại.')}statusQueue.length=0;await writeCmd([CMD.NOTE_COMMIT,bytes.length]);s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,5000);if(s.code!==ST.DONE)throw Error('Lưu ghi chú thất bại.');return text}
+async function showClockSynced(){await setClockConfig();await setDeviceLanguage();await syncDeviceNote();await syncTimeNow();await displayAction(CMD.CLOCK,DISPLAY_ACTION.CLOCK);setActiveWidget('clock')}
+$('deviceNote').value=localStorage.getItem('calendarE.deviceNote')||'';$('deviceNote').oninput=updateNoteCounter;updateNoteCounter();
+$('saveNote').onclick=()=>syncDeviceNote().then(()=>log(uiLanguage==='en'?'Note updated. Open Clock to redraw it.':'Đã lưu ghi chú. Mở Đồng hồ để vẽ lại.','ok')).catch(e=>log(e.message,'danger'));
+$('showClock').onclick=()=>showClockSynced().then(()=>log(uiLanguage==='en'?'Time synced and Clock displayed.':'Đã đồng bộ giờ, ghi chú và chuyển sang Đồng hồ.','ok')).catch(e=>log(e.message,'danger'));
+$('lunarCalendar').checked=localStorage.getItem('calendarE.lunarCalendar')!=='0';$('lunarCalendar').onchange=()=>{if(server)setLunarConfig().then(()=>log('Đã cập nhật lịch âm.','ok')).catch(e=>log(e.message,'danger'));else localStorage.setItem('calendarE.lunarCalendar',$('lunarCalendar').checked?'1':'0')};
+$('showCalendar').onclick=()=>displayAction(CMD.CALENDAR,DISPLAY_ACTION.CALENDAR).then(()=>{setActiveWidget('calendar');log('Calendar displayed.','ok')}).catch(e=>log(e.message,'danger'));
+$('showStandby').onclick=()=>displayAction(CMD.STANDBY,DISPLAY_ACTION.STANDBY).then(()=>{setActiveWidget('standby');log('Standby displayed.','ok')}).catch(e=>log(e.message,'danger'));
+$('showImage').onclick=()=>upload().catch(e=>log(e.message,'danger'));
+function u32le(v){return[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}function sleep(ms){return new Promise(r=>setTimeout(r,ms))}async function sendWindow(startSeq,packets){const expected=startSeq+packets.length;let resend=0;for(let attempt=0;attempt<12;attempt++){try{for(let i=resend;i<packets.length;i++){await writeData(packets[i]);if(((i-resend)&3)===3)await sleep(4)}}catch(e){if(attempt===11)throw e;await sleep(25);continue}let s;try{s=await waitStatus(x=>x.code===ST.ACK||x.code===ST.BAD_SEQ||x.code===ST.OVERFLOW||x.code===ST.BUSY||x.code>=0xE0,18000)}catch(e){if(attempt===11)throw e;resend=0;await sleep(20);continue}if(s.code===ST.ACK&&s.seq>=expected)return;if((s.code===ST.ACK||s.code===ST.BAD_SEQ||s.code===ST.OVERFLOW)&&s.seq>=startSeq&&s.seq<expected){resend=s.seq-startSeq;await sleep(12);continue}if((s.code===ST.BAD_SEQ||s.code===ST.OVERFLOW)&&s.seq>=expected)return;if(s.code===ST.BUSY){await sleep(40);continue}throw Error(`Window error 0x${s.code.toString(16)}`)}throw Error('BLE window failed')}
+async function upload(){if(!bitmap)throw Error('Chưa chuyển ảnh.');if(uploadInProgress)throw Error('Đang gửi ảnh.');statusQueue.length=0;uploadInProgress=true;setBle(!!server);const crc=crc32(bitmap),packed=packBits(bitmap),usePacked=(deviceCaps&CAP.PACKBITS)&&packed.length<bitmap.length,wire=usePacked?packed:bitmap,encoding=usePacked?1:0,windowSize=Math.max(2,Math.min(8,deviceWindow||8));$('progress').max=wire.length;$('progress').value=0;$('progressText').textContent=`0 / ${wire.length} · preparing`;try{await writeCmd([CMD.BEGIN,...u32le(TOTAL),...u32le(crc),encoding,...u32le(wire.length)]);let s=await waitStatus(x=>x.code===ST.READY||x.code>=0xE0,20000);if(s.code!==ST.READY)throw Error(`Stream begin 0x${s.code.toString(16)}`);await sleep(160);let seq=0,off=0;const started=performance.now();while(off<wire.length){const packets=[],start=seq;for(let i=0;i<windowSize&&off<wire.length;i++,seq++){const len=Math.min(CHUNK,wire.length-off),packet=new Uint8Array(3+len);packet[0]=seq&255;packet[1]=seq>>8;packet[2]=len;packet.set(wire.subarray(off,off+len),3);packets.push(packet);off+=len}await sendWindow(start,packets);$('progress').value=off;const rate=Math.round(off/Math.max(.01,(performance.now()-started)/1000));$('progressText').textContent=`${off} / ${wire.length} · ${rate} B/s · ${usePacked?'PackBits':'RAW'} · window ${windowSize}`}await writeCmd([CMD.END]);s=await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,120000);if(s.code!==ST.DONE)throw Error(`Refresh error 0x${s.code.toString(16)}`);setActiveWidget('image');log(`Upload complete · widget Image/QR · CRC32 0x${crc.toString(16).padStart(8,'0')}`,'ok')}catch(e){if(server?.connected){try{statusQueue.length=0;await writeCmd([CMD.ABORT]);await waitStatus(x=>x.code===ST.DONE||x.code>=0xE0,12000)}catch(_){}}throw e}finally{uploadInProgress=false;setBle(!!server)}}
+$('upload').onclick=()=>upload().catch(e=>log(e.message,'danger'));$('abort').onclick=()=>simpleAction(CMD.ABORT,15000).then(()=>log('Stream aborted.','ok')).catch(e=>log(e.message,'danger'));
+async function readDiagnostics(){statusQueue.length=0;await writeCmd([CMD.DIAGNOSTICS]);const pages=[];for(let i=0;i<6;i++)pages.push(await waitStatus(x=>x.code===ST.DIAGNOSTICS||x.code>=0xE0,5000));if(pages.some(x=>x.code!==ST.DIAGNOSTICS))throw Error('Diagnostics unavailable');pages.sort((a,b)=>a.state-b.state);const[p0,p1,p2,p3,p4,p5]=pages,data={uptime:p0.seq,full:p0.value>>>16,partial:p0.value&65535,displayErrors:p1.seq,connects:p1.value>>>16,disconnects:p1.value&65535,overflows:p2.seq,images:p2.value,wakeWindows:p3.seq,idleTimeouts:p3.value>>>16,nightSkips:p3.value&65535,timeRepairs:p4.seq,timeCatchups:p4.value>>>16,imageTimeouts:p4.value&65535,epdRecoveries:p5.seq,bleRecoveries:p5.value};$('diagGrid').innerHTML=Object.entries({'Uptime (min)':data.uptime,'Full refresh':data.full,'Partial refresh':data.partial,'Display errors':data.displayErrors,'BLE connects':data.connects,'BLE disconnects':data.disconnects,'BLE wake windows':data.wakeWindows,'Idle timeouts':data.idleTimeouts,'Night refresh skips':data.nightSkips,'Time repairs':data.timeRepairs,'Time catch-ups':data.timeCatchups,'Image timeouts':data.imageTimeouts,'EPD recoveries':data.epdRecoveries,'BLE recoveries':data.bleRecoveries,'RX overflow':data.overflows,'Image uploads':data.images}).map(([k,v])=>`<div class="diag-card"><div class="muted">${k}</div><strong>${v}</strong></div>`).join('');return data}
+$('readDiagnostics').onclick=$('devDiagnostics').onclick=()=>readDiagnostics().then(()=>log('Diagnostics updated.','ok')).catch(e=>log(e.message,'danger'));$('ledTest').onclick=()=>simpleAction(CMD.LED_TEST,5000).then(()=>log('LED test complete: P0.03 vàng → P0.04 đỏ → P0.05 xanh.','ok')).catch(e=>log(e.message,'danger'));$('rebootDevice').onclick=()=>simpleAction(CMD.REBOOT,5000).then(()=>log('Reboot requested.','warn')).catch(e=>log(e.message,'danger'));
+
+
+let logoClicks=0,ledSequence=[];function unlockDeveloper(){const panel=$('developerPanel');panel.classList.add('unlocked');localStorage.setItem('calendarE.dev','1');panel.scrollIntoView({behavior:'smooth',block:'center'});$('packetLog').textContent+='Developer Mode Unlocked · CRC is watching you.\n';setBle(!!server)}$('projectLogo').addEventListener('click',e=>{if(e.target.classList.contains('led'))return;if(++logoClicks>=10){logoClicks=0;unlockDeveloper()}});document.querySelectorAll('.led').forEach(el=>el.onclick=e=>{e.stopPropagation();ledSequence.push(el.dataset.led);ledSequence=ledSequence.slice(-3);if(ledSequence.join(',')==='yellow,red,green')unlockDeveloper()});$('clearPackets').onclick=()=>$('packetLog').textContent='Packet log cleared.\n';if(localStorage.getItem('calendarE.dev')==='1')$('developerPanel').classList.add('unlocked');
+
+restoreEditorSettings();restoreQrFields();setActiveWidget(localStorage.getItem('calendarE.activeWidget')||'standby');installImageImport();renderEditor();renderPreviewLayer();updateControlValues();setWorkspaceView('edit');applyUiLanguage(uiLanguage);initializeBluetoothUi().catch(console.warn);if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./service-worker.js').catch(console.warn);
+
+function drawStandbyQr(){
+ const url=$('hostedUrl').value.trim();
+ const c=$('standbyPreview'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,400,300);
+ ctx.fillStyle='#111';ctx.textAlign='center';ctx.font='700 25px system-ui';ctx.fillText('CALENDAR-E',200,48);ctx.font='600 15px system-ui';ctx.fillText('SCAN TO OPEN WEB STUDIO',200,76);
+ if(!/^https:\/\//i.test(url)){ctx.strokeStyle='#d40000';ctx.lineWidth=2;ctx.strokeRect(111,92,178,178);ctx.font='600 13px system-ui';ctx.fillStyle='#555';ctx.fillText('WAITING FOR HOSTED URL',200,184);$('exportStandby').disabled=true;$('standbyState').textContent=t('standby_waiting');return false}
+ const ok=drawExactQr(ctx,url,111,92,178,'none');if(!ok){$('standbyState').textContent='URL is too long for the standby QR frame.';$('exportStandby').disabled=true;return false}
+ ctx.strokeStyle='#d40000';ctx.lineWidth=2;ctx.strokeRect(106,87,188,188);ctx.fillStyle='#111';ctx.font='500 10px system-ui';ctx.fillText('calendar-e.github.io',200,291);localStorage.setItem('calendarE.hostedUrl',url);$('exportStandby').disabled=false;$('standbyState').textContent='Ready · exact-module QR · English standby screen';return true
+}
+$('buildStandbyQr').onclick=drawStandbyQr;
+$('exportStandby').onclick=()=>{if(!drawStandbyQr())return;const a=document.createElement('a');a.download='calendar-e-standby.png';a.href=$('standbyPreview').toDataURL('image/png');a.click()};
+$('hostedUrl').value=localStorage.getItem('calendarE.hostedUrl')||'';drawStandbyQr();
+$('otaFile').onchange=updateUniversalAvailability;
+$('validateOta').onclick=async()=>{const f=$('otaFile').files[0];if(!f){$('otaState').textContent='Select a package first.';return}const ext=f.name.split('.').pop().toLowerCase();const accepted=['zip','bin','hex','dat'].includes(ext);$('otaState').textContent=accepted?`Package selected · ${f.name} · ${f.size} bytes · device capability required`:'Unsupported package type';updateUniversalAvailability()};
+$('startOta').onclick=()=>log('OTA UI is ready, but this connected firmware has not unlocked a verified OTA transport.','warn');
+</script>
+</body>
+</html>
